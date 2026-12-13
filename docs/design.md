@@ -92,6 +92,13 @@ days of shadow running and the comparison with #bots.
   | 12:12:46 | "Connected to printer …, after 5 failed attempt(s)" |
 
   The service restarted 0 times.
+- **The first real transition matched.** The right printer finished a print at about
+  12:44.
+  - The shadow log's "finished a print" post matched the Python's #bots post word for
+    word: file, layers and print time.
+  - It was seen 23 s before the Python saw it; both sample every 10 s.
+  - The channel differs only because `connect-pi` still has the example settings file
+    (`#bots`, not its ID). Cutover copies the real file.
 - **Left for the milestone:** a few days of shadow running. Then compare its
   `[shadow] would post` lines (`journalctl -u resinbot -g shadow`) with what the Python
   posted to #bots over the same days.
