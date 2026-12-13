@@ -47,7 +47,54 @@ Real host names, addresses and IDs are kept out of this file (see "Site details"
 - **Nothing was changed on either Pi.** Every probe and recording was removed from
   `connect-pi` afterwards.
 
-**Next: phase 1,** the printer part, after the user has reviewed phase 0.
+The user committed phase 0 the same day.
+
+**Phase 1, built and deployed in shadow mode on 2026-12-13.** What is left is the few
+days of shadow running and the comparison with #bots.
+- **Built:**
+  - `printers/`: sdcp, discovery, the registry with the reconcile, connections, capture
+  - `supervise.rs`
+  - the watcher and every text, `bot/render.rs` and `bot/watcher.rs`
+  - the CLI: `run --no-slack`, `discover`, `snapshot`
+  - `packaging/`, and `deploy/deploy.sh` with `deploy/remote.sh`
+- **Checks:** 30 tests pass; `cargo clippy --all-targets -- -D warnings` and `cargo fmt
+  --check` are clean. Code that phase 2 will call carries
+  `#[expect(dead_code, reason = …)]`, so the build errors once that code is used and the
+  attribute can come off.
+- **Each test was checked by breaking what it covers.** Five behaviours were broken on
+  purpose:
+  - the silence limit
+  - the idle-and-done rule
+  - the progress format
+  - switching the stream off
+  - the moved-printer rule
+
+  All five are now caught. Getting there took two fixes: the first silence breakage was
+  itself wrong (zero times 1000 is zero), and the goldens lacked a printer dropping to idle
+  with every layer done but print status 0. `make_goldens.py` gained that case; only
+  `watcher.json` changed.
+- **Deployed to `connect-pi`** with `deploy.sh --shadow`:
+  - Both printers were found and connected within seconds.
+  - `rmem_max` is now 8 MiB, and WiFi power save is off.
+  - The service uses 2.2 MiB of memory.
+  - `snapshot` took an intact frame from each printer: 10 s and 16 s, each including 5 s
+    of discovery.
+- **The outage the Python missed, recreated.** One printer's route was blackholed on
+  `connect-pi` for 150 s. TCP sees no error in that case, so only the silence limit can
+  notice.
+
+  | time | event |
+  |---|---|
+  | 12:09:23 | route blackholed |
+  | 12:10:26 | "Lost connection … no message for 90s", 90 s after the last message |
+  | 12:10:31 | the first failed retry, logged once (then retries at 5, 10, 20, 40, 60 s, quietly) |
+  | 12:11:53 | route back |
+  | 12:12:46 | "Connected to printer …, after 5 failed attempt(s)" |
+
+  The service restarted 0 times.
+- **Left for the milestone:** a few days of shadow running. Then compare its
+  `[shadow] would post` lines (`journalctl -u resinbot -g shadow`) with what the Python
+  posted to #bots over the same days.
 
 ## Summary
 
@@ -168,7 +215,7 @@ The Rust version keeps all of this unless "Deliberate changes" says otherwise.
   - **ffmpeg 7.1.5** is installed. The damage parsing was written against 5.1's log lines
     and must be checked on 7.1 (phase 0).
   - **`net.core.rmem_max` is 4 MiB.** ffmpeg's 8 MiB `-buffer_size` needs 8 MiB, which
-    `install.sh` sets today.
+    the Python's `install.sh` sets (as `deploy/remote.sh` now does).
   - **WiFi power save is on.** On the old Pi it caused about 5x more lost packets in
     camera keyframes. Turning it off is Pi-wide (see "Install").
   - SSH: user `rpi`, password only, the same password for sudo (`SSHPASS`, as in the
@@ -561,8 +608,8 @@ Nothing else a Slack user sees changes.
   src/printers/{mod,sdcp,registry,connection,discovery,capture}.rs
   src/bot/{mod,mention,commands,render,watcher}.rs
   testdata/{sdcp,ffmpeg,golden,python}/   (made-up values only; see testdata/README.md)
-  deploy/{deploy.sh,install.sh}
-  packaging/{resinbot.service,resinbot.env.example}
+  deploy/{deploy.sh,remote.sh}
+  packaging/{resinbot.service,shadow.conf,resinbot.env.example}
   docs/design.md
   local/      (gitignored site details)
   ```
@@ -584,34 +631,43 @@ Nothing else a Slack user sees changes.
     `PrivateTmp=yes`
 
   UDP broadcast and running ffmpeg need no extra rights.
-- **`deploy/install.sh`** (run on the Pi by `deploy.sh`):
-  - **The env file.** Creates `/etc/resinbot/resinbot.env` from the example (root 0600)
-    only if it is missing. It never overwrites it.
-  - **The socket buffer.** Writes `/etc/sysctl.d/99-resinbot.conf` with
-    `net.core.rmem_max = 8388608`. It is now 4 MiB on `connect-pi`, and raising it harms
-    no other service.
-  - **WiFi power save.** Turns it off, through the NetworkManager conf.d file and `iw`,
-    as the Python `install.sh` does. It is Pi-wide; the user agreed on 2026-12-13, since
-    nothing else on `connect-pi` is critical. It should help the camera's own stream too.
-  - Installs the unit and enables it.
-- **`deploy/deploy.sh [-n] HOST [<ref>]`.** The Python script's flags, with the sister
-  projects' SSH handling:
-  - `SSHPASS` and `sshpass -e`, with `PI_SUDO_PASSWORD` falling back to `SSHPASS`, sent
-    to `sudo -S` on stdin
-  - `StrictHostKeyChecking=yes`
-
-  What it does:
-  1. Builds from the working tree, or from `<ref>` in a temporary worktree.
-  2. Ships the binary, the unit, `install.sh` and the env example as one tarball.
-  3. On the Pi:
-     - installs `/usr/local/bin/resinbot`, keeping the previous one as `resinbot.prev`
-     - runs `install.sh`
-     - writes `/usr/local/share/resinbot/REVISION`
-     - restarts the unit and waits for the unit to report ready
-  4. `-n` shows what would change and touches nothing.
+- **Deploying,** shaped like the camera project's deploy (the same kind of Rust service on
+  the same kind of Pi), not the Python's:
+  `deploy/deploy.sh [--shadow | --live] [--user USER] [--skip-build] HOST`.
+  - **SSH and sudo:** one shared connection (`ControlMaster`). The password comes from
+    `SSHPASS` through `sshpass -e`; sudo uses `PI_SUDO_PASSWORD`, falling back to
+    `SSHPASS`, sent to `sudo -S` on stdin, never on a command line.
+  - **`deploy.sh`, on this machine:**
+    1. Builds the release binary.
+    2. Bundles it with the unit, `shadow.conf`, the env example, `deploy/remote.sh`, a
+       `REVISION` (the commit, `-dirty` when there are uncommitted changes) and
+       `SHA256SUMS`.
+    3. Copies the bundle to a temporary directory on the Pi and runs `remote.sh` there
+       with sudo.
+  - **`deploy/remote.sh`, on the Pi as root:**
+    1. Checks the copy against `SHA256SUMS`. It refuses if ffmpeg is missing.
+    2. **The socket buffer.** Writes `/etc/sysctl.d/99-resinbot.conf` with
+       `net.core.rmem_max = 8388608`. It was 4 MiB on `connect-pi`, and raising it
+       harms no other service.
+    3. **WiFi power save.** Turns it off, through the NetworkManager conf.d file and
+       `iw`, as the Python `install.sh` does. It is Pi-wide; the user agreed on
+       2026-12-13, since nothing else on `connect-pi` is critical. It should help the
+       camera's own stream too.
+    4. **The env file.** Creates `/etc/resinbot/resinbot.env` from the example (root
+       0600) only if it is missing, and never overwrites it. `--live` refuses while it
+       still holds the example's tokens.
+    5. Keeps the installed binary, unit, drop-in and `REVISION` in
+       `/usr/local/share/resinbot/previous/`.
+    6. Installs the new ones. `--shadow` adds the drop-in, `--live` removes it, and
+       neither keeps it as it is. It then restarts the unit.
+    7. **Healthy** means the unit reported ready (`Type=notify`) and is still the same
+       process 20 s later. If it isn't healthy, the previous version is put back and
+       started, and the deploy fails.
+  - **What was dropped from the Python script:** `-n` and deploying a `<ref>`. To go
+    back a version, check it out and deploy it; a failed deploy rolls itself back.
 - **Shadow mode while the Python still runs:** `deploy.sh --shadow` adds a drop-in
-  (`resinbot.service.d/shadow.conf`) that runs `resinbot run --no-slack`. Cutover removes
-  it.
+  (`resinbot.service.d/shadow.conf`) that runs `resinbot run --no-slack`. Cutover is
+  `deploy.sh --live`, which removes it.
 - **Versions:** `Cargo.toml`'s version, a `CHANGELOG.md` entry per release, and
   `REVISION`.
 - **Dependencies:**
@@ -627,7 +683,8 @@ Nothing else a Slack user sees changes.
 1. **Cutover** (D12):
    1. On `resin-pi`, stop and disable `resinbot-bot` and `resinbot-server`.
    2. Copy `/etc/resinbot/resinbot.env` straight from Pi to Pi over SSH (never shown).
-   3. On `connect-pi`, remove the shadow drop-in and restart `resinbot`.
+   3. `deploy.sh --live connect-pi`, which removes the shadow drop-in and restarts
+      `resinbot`.
 2. **Rollback:**
    1. On `connect-pi`, stop and disable `resinbot`.
    2. On `resin-pi`, enable and start the two Python units.
@@ -641,7 +698,7 @@ Nothing else a Slack user sees changes.
 |---|---|---|
 | pure | `parse_command`, filtering, help, every `format_*`, `print_phase`, the watcher, reconcile, the SDCP classifier and lenient parsing | table tests, with time passed in |
 | parity with Python | every rendered text, whole mention flows, the watcher, reconcile, the ffmpeg readers | the 11 files in `testdata/golden/`, made once in phase 0 by running the Python's own functions (see `testdata/README.md`). The Rust tests read each case's inputs from the file and compare with the Python's output |
-| printer sessions | connect, silence, close, backoff, retry now, forget, a panic in a session | a fake printer: a tokio websocket server in the tests that answers cmd 0 and 1 and can go silent, close or refuse. `tokio::time::pause()` makes 90 s instant |
+| printer sessions | connect, silence, close, backoff, retry now, forget | a fake printer: a tokio websocket server in the tests that answers cmd 0 and 1 from the recorded idle session, and can go silent, close, or never finish the handshake. `Settings` shortens the times to milliseconds. A real paused clock would also jump while real loopback sockets wait, so it isn't used. A panicking session isn't tested end to end: `supervise.rs` tests that a panic comes back as an error, and `keep_connected` treats that error as a failed connect |
 | discovery | replies with and without `Data`, names, moved IPs | pure reconcile, plus one fake UDP responder on loopback |
 | capture | the mpjpeg reader, damage parsing, the Ack mapping | `testdata/ffmpeg/` (ffmpeg 7.1.5, intact and damaged) and `testdata/sdcp/video-*.tsv`; live runs on the Pi |
 | Slack | ack before work, `disconnect`, silence, reconnect, 429, the upload steps, learning the channel ID | a fake Socket Mode server and Web API on loopback, on a paused clock |
@@ -665,8 +722,8 @@ The user reviews and commits at each milestone.
 | phase | scope | done when |
 |---|---|---|
 | — | this design | the user has reviewed it |
-| 0 | **Facts and fixtures.** Done 2026-12-13 (see "Progress") | done; awaiting the user's review |
-| 1 | **The printer part:** `printers/`, `supervise.rs`, the watcher and render (logging only), `discover`, `snapshot`, `run --no-slack`, `deploy.sh` and `install.sh` | **Shadow on `connect-pi` for a few days,** next to the Python. Discovers both printers. Its logged transitions match what the Python posted to #bots. A blackholed printer route (as tested on the old Pi) shows `Disconnected` within 90 s, and it reconnects by itself within a minute of the route's return. `snapshot` works for both printers. The Python is unaffected |
+| 0 | **Facts and fixtures.** Done 2026-12-13 (see "Progress") | done; committed |
+| 1 | **The printer part:** `printers/`, `supervise.rs`, the watcher and render (logging only), `discover`, `snapshot`, `run --no-slack`, `deploy.sh` and `remote.sh` | **Shadow on `connect-pi` for a few days,** next to the Python. Discovers both printers. Its logged transitions match what the Python posted to #bots. A blackholed printer route (as tested on the old Pi) shows `Disconnected` within 90 s, and it reconnects by itself within a minute of the route's return. `snapshot` works for both printers. The Python is unaffected |
 | 2 | **The Slack part:** `slack.rs`, `bot/mention.rs`, uploads; then the cutover | Tests pass against the fake Slack. Live tests run in windows with `resinbot-bot` stopped on `resin-pi` (D12). **Cutover** as above. Every command matches the Python's replies (goldens, plus a look in Slack). A real print posts started and completed with a snapshot. `debug_reconnects` and a dropped WiFi both recover without a restart |
 | 3 | README, `docs/operations.md` (logs, rollback, what each failure looks like) | written; the user decides when to retire `resin-pi` |
 

@@ -315,6 +315,8 @@ def watcher_cases(bot):
         ],
         "baseline_mid_print_then_idle_done": [snap(right(printing)), snap(right(printing)), snap(right(done_idle))],
         "drop_to_idle_not_done": [snap(right(printing)), snap(right(stopped_idle))],
+        "drop_to_idle_layers_done": [snap(right(printing)),
+                                     snap(right(status(IDLE, CurrentLayer=722, TotalLayer=722, Status=0)))],
         "stopped_code": [snap(right(printing)), snap(right(status(printing, Status=8))), snap(right(IDLE))],
         "stopping_at_end": [snap(right(printing)), snap(right(status(printing, Status=7, CurrentLayer=722))),
                             snap(right(done_idle))],

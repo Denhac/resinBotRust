@@ -1,0 +1,25 @@
+[Unit]
+Description=resinBot: Slack bot for SDCP resin printers
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Ready once it is watching the printers; it then pings the watchdog every 15 s, and only
+# while every part of it is running. A part that stops ends the process, and systemd starts
+# it again.
+Type=notify
+ExecStart=/usr/local/bin/resinbot run
+# SLACK_BOT_TOKEN, SLACK_APP_TOKEN, NOTIFY_CHANNEL; root-only (see resinbot.env.example).
+EnvironmentFile=/etc/resinbot/resinbot.env
+Restart=always
+RestartSec=5
+WatchdogSec=60
+
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

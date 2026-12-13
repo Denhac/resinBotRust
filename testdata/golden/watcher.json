@@ -449,6 +449,88 @@
    ]
   },
   {
+   "case": "drop_to_idle_layers_done",
+   "steps": [
+    {
+     "statuses": {
+      "192.0.2.12": {
+       "name": "resin-right",
+       "machine_name": "Saturn 4 Ultra",
+       "mainboard_id": "0123456789ab0012",
+       "connected": true,
+       "status_time": 1797186715,
+       "status": {
+        "Status": {
+         "CurrentStatus": [
+          1
+         ],
+         "ReleaseFilm": 21489,
+         "TempOfUVLED": 37.678104400634766,
+         "TimeLapseStatus": 1,
+         "PrintInfo": {
+          "Status": 3,
+          "CurrentLayer": 268,
+          "TotalLayer": 722,
+          "CurrentTicks": 3413043,
+          "TotalTicks": 6777607,
+          "ErrorNumber": 0,
+          "Filename": "example_part.goo",
+          "TaskId": "00000000-0000-4000-8000-000000000012"
+         }
+        },
+        "MainboardID": "0123456789ab0012",
+        "TimeStamp": 1797186727,
+        "Topic": "sdcp/status/0123456789ab0012"
+       }
+      }
+     },
+     "events": []
+    },
+    {
+     "statuses": {
+      "192.0.2.12": {
+       "name": "resin-right",
+       "machine_name": "Saturn 4 Ultra",
+       "mainboard_id": "0123456789ab0012",
+       "connected": true,
+       "status_time": 1797186715,
+       "status": {
+        "Status": {
+         "CurrentStatus": [
+          0
+         ],
+         "ReleaseFilm": 46671,
+         "TempOfUVLED": 21.886411666870117,
+         "TimeLapseStatus": 1,
+         "PrintInfo": {
+          "Status": 0,
+          "CurrentLayer": 722,
+          "TotalLayer": 722,
+          "CurrentTicks": 0,
+          "TotalTicks": 0,
+          "ErrorNumber": 0,
+          "Filename": "",
+          "TaskId": ""
+         }
+        },
+        "MainboardID": "0123456789ab0011",
+        "TimeStamp": 1797186653,
+        "Topic": "sdcp/status/0123456789ab0011"
+       }
+      }
+     },
+     "events": [
+      {
+       "event": "completed",
+       "ip": "192.0.2.12",
+       "name": "resin-right",
+       "text": ":white_check_mark: *resin-right* finished a print\n*Layers:* 722/722\n*Print time:* ~0m"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "case": "stopped_code",
    "steps": [
     {
