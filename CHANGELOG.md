@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0: phase 2, Slack
+
+- Answers mentions as the Python bot did: status, snapshots (`cam`, `snapshot`, …),
+  printer filters, `refresh` and `help`, in the mention's thread.
+- Posts print transitions to `NOTIFY_CHANNEL`, with a snapshot of a completed print, and
+  learns the channel's ID for uploads as the Python did.
+- Its own Socket Mode client:
+  - acknowledges each envelope before any work
+  - answers an event Slack sends twice only once
+  - reconnects when Slack asks, when the connection closes or fails, and after two
+    minutes of silence (it pings every 30 s)
+  - ends only on a refused app token, so systemd shows why
+- `resinbot test <printer>` checks both tokens, posting and uploading, in
+  `NOTIFY_CHANNEL`.
+- A snapshot that won't upload in a mention's reply posts the status with the reason,
+  instead of losing the rest of the reply.
+
 ## 0.1.0: phase 1, the printer part (shadow mode)
 
 - Finds the printers by SDCP broadcast at start, every 5 minutes, and every 30 s until one

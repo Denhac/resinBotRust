@@ -15,7 +15,7 @@ use std::time::{Duration, SystemTime};
 
 pub use capture::{CaptureError, Screenshot};
 pub use discovery::discover;
-pub use registry::Printers;
+pub use registry::{Printers, RefreshError};
 pub use sdcp::{PrintInfo, Status};
 
 /// One printer as it is now.

@@ -124,10 +124,6 @@ pub fn printer_label(printer: &Printer) -> String {
 }
 
 /// One printer's status, as the reply to a mention shows it.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "the Slack replies use it in phase 2")
-)]
 pub fn printer_text<Tz: TimeZone>(printer: &Printer, zone: &Tz) -> String
 where
     Tz::Offset: std::fmt::Display,
@@ -185,10 +181,6 @@ where
 }
 
 /// The reply to `refresh`.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "the Slack replies use it in phase 2")
-)]
 pub fn refresh_text(refresh: &Refresh) -> String {
     let mut lines = if refresh.kept.is_empty() {
         vec![":resin-printer: Discovery found no printers.".to_owned()]

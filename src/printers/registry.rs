@@ -141,7 +141,6 @@ impl Printers {
 
     /// Runs discovery now, waiting out a pass already running. Printers that neither answer
     /// nor are connected are forgotten.
-    #[expect(dead_code, reason = "the Slack replies use it in phase 2")]
     pub async fn refresh(&self) -> Result<Refresh, RefreshError> {
         match timeout(REFRESH_LIMIT, self.discover_and_apply(true)).await {
             Ok(result) => result.map_err(RefreshError::Failed),
@@ -169,7 +168,6 @@ impl Printers {
 
     /// One frame from a printer's camera, taken by a task of its own: it finishes, and
     /// switches the camera's stream off again, even if the caller stops waiting.
-    #[expect(dead_code, reason = "the Slack replies use it in phase 2")]
     pub async fn screenshot(&self, ip: Ipv4Addr) -> Result<Screenshot, CaptureError> {
         let mainboard_id = self
             .shared

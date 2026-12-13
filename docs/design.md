@@ -101,7 +101,64 @@ days of shadow running and the comparison with #bots.
     (`#bots`, not its ID). Cutover copies the real file.
 - **Left for the milestone:** a few days of shadow running. Then compare its
   `[shadow] would post` lines (`journalctl -u resinbot -g shadow`) with what the Python
-  posted to #bots over the same days.
+  posted to #bots over the same days. The user committed phase 1 and moved on to phase 2
+  after the first match.
+
+**Phase 2, built and live on `connect-pi` on 2026-12-13.** Python's `resinbot-bot` is
+stopped and disabled on `resin-pi`; its `resinbot-server` still runs, untouched, for a
+quick rollback.
+- **Built:**
+  - `slack.rs`: the Socket Mode client, `chat.postMessage` and the three-step upload
+  - `bot/commands.rs`, `bot/mention.rs`, and `post_event` with `watch` in `bot/mod.rs`
+  - the `Fleet` and `Chat` interfaces, with fakes for the tests
+  - the `test` command
+- **Checks:** 43 tests pass; clippy and fmt are clean. The phase 1 `expect(dead_code)`
+  markers are gone.
+  - **The goldens:** every mention flow, every #bots post, the parser, the help text and
+    the channel-ID rule match the Python's. They caught one real difference: the help
+    text lists each keyword set alphabetically, and "rediscover" sorts before "refresh".
+  - **Each Slack test was checked by breaking what it covers:**
+    - acknowledging
+    - answering a repeated event once
+    - honouring `disconnect`
+    - the silence limit
+    - waiting out a 429
+    - stopping on a refused token
+
+    All six are caught. The `disconnect` test first passed for the wrong reason: its fake
+    went quiet, so the silence limit reconnected instead. The fake now keeps pinging
+    after it asks for a new connection.
+- **The live window,** with the user's leave to stop the Python bot and post tests in
+  #bots:
+  1. The Python bot was stopped and disabled before the Rust one connected (D12).
+  2. `/etc/resinbot/resinbot.env` was copied Pi to Pi over SSH without being shown.
+  3. `deploy.sh --live`. Within a second the service was connected to Slack and both
+     printers, and posting to #bots by its ID.
+  4. `resinbot test left` checked both tokens, took a snapshot, posted, learned the
+     channel ID, and uploaded. The user saw the post and the snapshot in #bots and
+     called them sane.
+- **Outage, the whole service.** `IPAddressDeny=any` on the unit dropped all its traffic,
+  printers and Slack alike, for 180 s. That is a WiFi drop that leaves SSH up.
+
+  | time | event |
+  |---|---|
+  | 13:20:55 | traffic blocked |
+  | 13:22:01 | both printers: "no message for 90s" |
+  | 13:22:49 | Slack: "no frame for 120s" |
+  | 13:23:55 | block lifted |
+  | 13:24:01 | both printers reconnected, after 4 failed attempts |
+  | 13:24:23 | Slack reconnected, after 6 failed attempts |
+
+  The service restarted 0 times.
+- **Renewals:** Slack's routine renewals are now logged at info ("Connected to Slack
+  again, as it asked"), so the journal shows them working.
+- **A renewal against the real Slack.** With `SLACK_DEBUG_RECONNECTS=1` in a temporary
+  runtime drop-in, Slack asked for a new connection 5 minutes after the start (13:33:18).
+  The bot reconnected at once, with 0 restarts. The drop-in is gone again.
+- **Mentions in Slack:** the user tried the commands and confirmed every reply.
+- **Deployed as 0.2.0,** live.
+- **Left:** phase 3 (`docs/operations.md`), and the user's call on retiring `resin-pi`.
+  Its `resinbot-server` still runs, for the rollback.
 
 ## Summary
 
@@ -357,7 +414,7 @@ work as a fallback. It needs our own timeouts wrapped around every call, and `tr
 | D2 | **Runs on `connect-pi`.** A static `aarch64-unknown-linux-musl` binary, cross-compiled with the camera project's `.cargo/config.toml` (`rust-lld`, clang for ring) | The user's choice. The toolchain is already proven for this Pi | Building on the Pi |
 | D3 | **tokio, current-thread runtime** | Timeouts and `select!` make each connection one readable loop. ffmpeg runs in its own process, so one thread is plenty | One OS thread per printer, as in Python |
 | D4 | **Our own Slack client** in `slack.rs` (settled 2026-12-13) | See "Slack client" above | slack-morphism |
-| D5 | **tokio-tungstenite** for both websockets, and **reqwest 0.13** (`default-features = false`, `rustls-no-provider`, `json`) for the Web API. All Slack TLS uses **one `rustls::ClientConfig`**: ring as the provider, webpki-roots as the trust store. It is handed to reqwest (`use_preconfigured_tls`) and to tokio-tungstenite (`Connector::Rustls`). No HTTP server | Common, maintained crates; the camera project uses tokio-tungstenite and ring. reqwest's plain `rustls` feature would bring aws-lc-rs, a harder cross-compile. Compiled-in roots don't depend on the Pi's CA files. Proven on `connect-pi` in phase 0 | ureq in `spawn_blocking`, as the camera project does. It works, but is awkward next to async timeouts |
+| D5 | **tokio-tungstenite** for both websockets, and **reqwest 0.13** (`default-features = false`, `rustls-no-provider`, `json`) for the Web API. All Slack TLS uses **one `rustls::ClientConfig`**: ring as the provider, webpki-roots as the trust store. It is handed to reqwest (`use_preconfigured_tls`) and to tokio-tungstenite (`Connector::Rustls`). No HTTP server | Common, maintained crates; the camera project uses tokio-tungstenite and ring. reqwest's plain `rustls` feature would bring aws-lc-rs, a harder cross-compile. Compiled-in roots don't depend on the Pi's CA files. Proven on `connect-pi` in phase 0. Since 0.23.48 rustls marks ring's provider deprecated (no post-quantum key exchange), to steer users to aws-lc-rs; ring stays for now, with an `allow` and a comment in `slack.rs`. Revisit if rustls drops it, or if the camera project moves | ureq in `spawn_blocking`, as the camera project does. It works, but is awkward next to async timeouts |
 | D6 | **The printer module parses SDCP status once, leniently,** into types where every field is an `Option`. Numbers accept ints, floats or numeric strings. Unknown codes are kept as `Unknown(n)` | One place interprets firmware data. A firmware change shows as unknown instead of a crash | Strict serde structs, where one odd field fails the whole status. Raw JSON passed through, which only made sense with an HTTP API |
 | D7 | **Failure policy.** Errors are values: `anyhow` at the edges, small enums where the caller decides something. No `unwrap` or `expect` outside tests, enforced by clippy. A panic in a printer session is caught and retried. Any other task ending exits the process, and systemd restarts it | Rust can make "what can fail" visible. The backstop covers what we miss | `panic = "abort"` alone. In-process restarts of every task |
 | D8 | **Config:** the same `/etc/resinbot/resinbot.env`, copied Pi to Pi without being displayed. `PRINTER_SERVER_URL` is ignored | Cutover is a file copy | systemd credentials, as in the camera project. Possible later |
@@ -575,6 +632,13 @@ restart takes a new baseline and never announces a print already underway.
 3. **A capture always finishes** and disables the video.
 4. **systemd:** `Type=notify`, `WatchdogSec=60`, `Restart=always`, `DynamicUser`.
 5. **The Slack connection** has timeouts, a silence limit and pings of our own.
+6. **An event Slack delivers twice is answered once.** The last 100 event IDs are
+   remembered.
+7. **A snapshot that won't upload,** in a mention's reply, posts the status with
+   "Screenshot upload failed: …". The Python's watcher already did this, but its
+   mentions then lost the rest of the reply.
+8. **The `test` command** checks the whole Slack path, with a test post in
+   `NOTIFY_CHANNEL`.
 
 Nothing else a Slack user sees changes.
 
@@ -708,8 +772,8 @@ Nothing else a Slack user sees changes.
 | printer sessions | connect, silence, close, backoff, retry now, forget | a fake printer: a tokio websocket server in the tests that answers cmd 0 and 1 from the recorded idle session, and can go silent, close, or never finish the handshake. `Settings` shortens the times to milliseconds. A real paused clock would also jump while real loopback sockets wait, so it isn't used. A panicking session isn't tested end to end: `supervise.rs` tests that a panic comes back as an error, and `keep_connected` treats that error as a failed connect |
 | discovery | replies with and without `Data`, names, moved IPs | pure reconcile, plus one fake UDP responder on loopback |
 | capture | the mpjpeg reader, damage parsing, the Ack mapping | `testdata/ffmpeg/` (ffmpeg 7.1.5, intact and damaged) and `testdata/sdcp/video-*.tsv`; live runs on the Pi |
-| Slack | ack before work, `disconnect`, silence, reconnect, 429, the upload steps, learning the channel ID | a fake Socket Mode server and Web API on loopback, on a paused clock |
-| the mention flow | header, posts, uploads, errors | `bot/mention.rs` against a fake `Fleet` and the fake Slack |
+| Slack | ack before work, a repeated event, `disconnect`, silence, Slack down, a refused token, 429, `ok: false`, the upload steps | a fake Socket Mode server (tokio-tungstenite) and a fake Web API (a few lines of HTTP/1.1) on loopback, with millisecond timings |
+| the mention flow, #bots posts | every Slack call, in order | `mentions.json` and `post_event.json` against a fake `Fleet` and a fake `Chat` that records calls as the Python goldens did |
 | on the Pi | the checklist per phase below | the real printers and Slack |
 
 **Rules for test data**, as in the sister projects:
@@ -731,7 +795,7 @@ The user reviews and commits at each milestone.
 | — | this design | the user has reviewed it |
 | 0 | **Facts and fixtures.** Done 2026-12-13 (see "Progress") | done; committed |
 | 1 | **The printer part:** `printers/`, `supervise.rs`, the watcher and render (logging only), `discover`, `snapshot`, `run --no-slack`, `deploy.sh` and `remote.sh` | **Shadow on `connect-pi` for a few days,** next to the Python. Discovers both printers. Its logged transitions match what the Python posted to #bots. A blackholed printer route (as tested on the old Pi) shows `Disconnected` within 90 s, and it reconnects by itself within a minute of the route's return. `snapshot` works for both printers. The Python is unaffected |
-| 2 | **The Slack part:** `slack.rs`, `bot/mention.rs`, uploads; then the cutover | Tests pass against the fake Slack. Live tests run in windows with `resinbot-bot` stopped on `resin-pi` (D12). **Cutover** as above. Every command matches the Python's replies (goldens, plus a look in Slack). A real print posts started and completed with a snapshot. `debug_reconnects` and a dropped WiFi both recover without a restart |
+| 2 | **The Slack part:** `slack.rs`, `bot/mention.rs`, uploads; then the cutover. Live since 2026-12-13 (see "Progress"); left: mentions tried in Slack, and the user's call on retiring the Python | Tests pass against the fake Slack. Live tests run in windows with `resinbot-bot` stopped on `resin-pi` (D12). **Cutover** as above. Every command matches the Python's replies (goldens, plus a look in Slack). A real print posts started and completed with a snapshot. `debug_reconnects` and a dropped WiFi both recover without a restart |
 | 3 | README, `docs/operations.md` (logs, rollback, what each failure looks like) | written; the user decides when to retire `resin-pi` |
 
 ## Settled with the user (2026-12-13)

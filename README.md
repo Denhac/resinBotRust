@@ -8,9 +8,8 @@ It is a Rust rewrite of [resinBot](https://github.com/Denhac/resinBot)'s printer
 Slack bot, made to keep working when printers drop off and come back.
 [docs/design.md](docs/design.md) has the design, the reasons for it, and the progress.
 
-**Status:** phase 1 of 3. The printer part runs in **shadow mode**: it watches the
-printers and writes each post it would make to its log. Slack comes in phase 2; until then
-the Python bot keeps answering in Slack.
+**Status:** phase 2 of 3, live in Slack since 2026-12-13. The Python bot is stopped, and
+kept for a rollback (below).
 
 ## Requirements
 
@@ -63,16 +62,32 @@ ssh connect-pi journalctl -u resinbot -g shadow      # the posts shadow mode wou
 
 | command | does |
 |---|---|
-| `resinbot run --no-slack` | the service, in shadow mode (what the unit runs for now) |
+| `resinbot run` | the service: answers mentions, posts print transitions to `NOTIFY_CHANNEL` |
+| `resinbot run --no-slack` | the same in shadow mode: posts go to the journal, and no snapshots are taken |
 | `resinbot discover` | finds the printers once and lists them |
 | `resinbot snapshot <ip or name> [-o file.jpg]` | takes one camera snapshot. The printer allows two video streams at once, so it may be refused while another viewer is watching |
+| `resinbot test <ip or name>` | checks the Slack setup end to end: both tokens, then a test post and a snapshot in `NOTIFY_CHANNEL`. It needs the settings: `sudo sh -c 'set -a; . /etc/resinbot/resinbot.env; resinbot test left'` |
+
+## Rolling back to the Python bot
+
+The Python resinBot stays installed on its old Pi, with its bot stopped and disabled. Only
+one bot may be connected to the Slack app at a time, so stop this one first:
+
+```shell
+ssh connect-pi sudo systemctl disable --now resinbot
+ssh resin-pi sudo systemctl enable --now resinbot-bot
+```
+
+To come back, run the same commands with the roles swapped.
 
 ## Dependencies
 
 | crate | why |
 |---|---|
 | tokio | timeouts and `select!` make each connection one readable loop; the process and signal handling |
-| tokio-tungstenite, futures-util | the printers' websockets (and, in phase 2, Slack's) |
+| tokio-tungstenite, futures-util | the printers' websockets, and Slack's Socket Mode |
+| reqwest | Slack's Web API: posts and file uploads |
+| rustls, webpki-roots | TLS for Slack, with ring and roots built into the binary, so it cross-compiles with clang alone and doesn't depend on the Pi's CA files |
 | serde_json | the printers' messages; read leniently, field by field |
 | regex | ffmpeg's log lines, for each frame's damage |
 | chrono | Slack date tokens and their fallback text, in the Pi's time zone |
