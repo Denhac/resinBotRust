@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1: fixes from the error audit (docs/error-audit.md)
+
+- A printer counts as connected from its first status, not from the websocket handshake,
+  and the 90 s silence limit counts only statuses. Before, its last status could show as
+  live for up to 90 s after a reconnect, or for good if it kept acknowledging requests but
+  stopped sending status. A printer that hangs up before its first status now backs off
+  like one that can't be reached, and is logged once, instead of every 5 s.
+- A nonsense print-time estimate from a printer no longer crashes the watcher (and with it
+  the service); the "started" post leaves the estimate out.
+- A status with no readable machine status code, an empty list included, is skipped. It
+  used to read as idle, and mid-print would have posted a false "cancelled".
+
 ## 0.2.0: phase 2, Slack
 
 - Answers mentions as the Python bot did: status, snapshots (`cam`, `snapshot`, …),

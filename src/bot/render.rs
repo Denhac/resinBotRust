@@ -75,12 +75,15 @@ pub fn format_progress(info: &PrintInfo) -> Option<String> {
 }
 
 /// The time `ms` from `now`, as a Slack date each reader sees in their own time zone. The
-/// text after `|` is for clients that can't show it, in the Pi's zone.
-pub fn format_eta<Tz: TimeZone>(ms: i64, now: &DateTime<Tz>) -> String
+/// text after `|` is for clients that can't show it, in the Pi's zone. `None` when that time
+/// is past what a date can hold, as with a nonsense estimate from a printer.
+pub fn format_eta<Tz: TimeZone>(ms: i64, now: &DateTime<Tz>) -> Option<String>
 where
     Tz::Offset: std::fmt::Display,
 {
-    let eta = now.clone() + TimeDelta::milliseconds(ms);
+    let eta = now
+        .clone()
+        .checked_add_signed(TimeDelta::try_milliseconds(ms)?)?;
     let (token, fallback) = if eta.date_naive() == now.date_naive() {
         ("{time}", eta.format("%-I:%M %p").to_string())
     } else {
@@ -89,7 +92,7 @@ where
             eta.format("%b %-d at %-I:%M %p").to_string(),
         )
     };
-    format!("<!date^{}^{token}|{fallback}>", eta.timestamp())
+    Some(format!("<!date^{}^{token}|{fallback}>", eta.timestamp()))
 }
 
 /// A moment as a Slack date each reader sees in their own time zone.
@@ -248,11 +251,9 @@ where
             };
             if remaining > 0
                 && let Some(estimate) = format_duration(Some(remaining))
+                && let Some(eta) = format_eta(remaining, now)
             {
-                lines.push(format!(
-                    "*Estimated time:* ~{estimate} (done around {})",
-                    format_eta(remaining, now)
-                ));
+                lines.push(format!("*Estimated time:* ~{estimate} (done around {eta})"));
             }
         }
         EventKind::Completed => {
@@ -376,11 +377,28 @@ mod tests {
         }
         for case in misc["format_eta"].as_array().unwrap() {
             let text = format_eta(case["ms"].as_i64().unwrap(), &now(&about));
-            assert_eq!(text, case["text"].as_str().unwrap(), "{}", case["ms"]);
+            assert_eq!(text.as_deref(), case["text"].as_str(), "{}", case["ms"]);
         }
         for case in misc["format_slack_time"].as_array().unwrap() {
             let text = format_slack_time(case["ts"].as_f64().map(at), &zone());
             assert_eq!(text, case["text"].as_str().unwrap(), "{}", case["ts"]);
         }
+    }
+
+    #[test]
+    fn a_nonsense_estimate_leaves_out_the_estimate() {
+        // -1 as a u64 reads as i64::MAX ms: hundreds of millions of years, past chrono's
+        // last date. The Python's post failed on it (an OverflowError).
+        let info = PrintInfo::from_json(&serde_json::json!({
+            "Status": 1, "Filename": "part.goo", "CurrentLayer": 0, "TotalLayer": 200,
+            "CurrentTicks": 0, "TotalTicks": 18_446_744_073_709_551_615_u64,
+        }));
+        assert_eq!(info.total_ticks, Some(i64::MAX));
+        let now = zone().timestamp_opt(1_797_000_000, 0).unwrap();
+        assert_eq!(format_eta(i64::MAX, &now), None);
+        assert_eq!(
+            event_text(EventKind::Started, "resin-left", &info, &now),
+            ":resin-printer: *resin-left* started a print\n*File:* part.goo\n*Layers:* 200"
+        );
     }
 }

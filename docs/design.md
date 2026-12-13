@@ -105,8 +105,8 @@ days of shadow running and the comparison with #bots.
   after the first match.
 
 **Phase 2, built and live on `connect-pi` on 2026-12-13.** Python's `resinbot-bot` is
-stopped and disabled on `resin-pi`; its `resinbot-server` still runs, untouched, for a
-quick rollback.
+stopped and disabled on `resin-pi`. Its `resinbot-server` ran on for a quick rollback until
+the Pi was retired later that day (phase 3).
 - **Built:**
   - `slack.rs`: the Socket Mode client, `chat.postMessage` and the three-step upload
   - `bot/commands.rs`, `bot/mention.rs`, and `post_event` with `watch` in `bot/mod.rs`
@@ -172,8 +172,23 @@ quick rollback.
   - retiring the old Pi
 - The README points to it.
 - The service had run from 13:33 with 0 restarts and no warnings when this was written.
-- **Left, and the user's call:** when to retire `resin-pi`. Its `resinbot-server` still
-  runs, for the rollback; `docs/operations.md` has the steps.
+- **`resin-pi` retired, 2026-12-13,** at the user's word: `resinbot-server` stopped and
+  disabled too. The Python stays installed, so the rollback is both units enabled again.
+  The live bot didn't notice: 0 restarts.
+
+**After phase 3: the error audit, 2026-12-13.** `docs/error-audit.md` has the findings.
+- At the user's word, findings 1 to 3 were fixed as 0.2.1, which is live:
+  - a crash on a nonsense print-time estimate
+  - status shown as live before, or after, the printer had refreshed it
+  - an unreadable machine status read as idle
+- Each fix has a test that fails when the fix is undone.
+- Live checks, all passed, and each now a recipe in `docs/operations.md`:
+  - a blackholed printer, again
+  - the watchdog, with the process frozen
+  - a failed deploy rolled back
+  - a reboot
+  - a start with no network
+- Findings 4 to 7 are open.
 
 ## Summary
 
@@ -553,12 +568,15 @@ loop {
 
 `run_session`:
 1. Connect, with a 10 s timeout over the TCP connect and the handshake together.
-2. Send cmd 1 and mark the printer `Connected`.
+2. Send cmd 1.
 3. `select!` over:
    - the 30 s interval: send cmd 0, with a 10 s send timeout
-   - the next frame, under `timeout(silence left)`. Any frame resets the silence clock,
-     even one that isn't valid JSON. On timeout the session ends with "no message for
-     90 s".
+   - the next frame, under `timeout(silence left)`. Only a status resets the silence
+     clock: other frames, such as the acknowledgement each request gets, don't show the
+     status is current. On timeout the session ends with "no status for 90s".
+   - The first status marks the printer `Connected` (since 0.2.1; before, the handshake
+     did, and any frame reset the clock). A session that ends before it counts as a
+     failed attempt.
 4. A close frame, an error, or the silence limit ends the session, and the reason goes
    into the log line. Recovery is logged too ("connected again after N failed
    attempts").
@@ -654,6 +672,10 @@ restart takes a new baseline and never announces a print already underway.
    mentions then lost the rest of the reply.
 8. **The `test` command** checks the whole Slack path, with a test post in
    `NOTIFY_CHANNEL`.
+9. **A printer is live only while its statuses keep coming** (0.2.1, from the error
+   audit). The Python counted any message.
+10. **A status with no readable machine status code is skipped** (0.2.1). The Python read
+    an empty list as idle, which mid-print would post a false "cancelled".
 
 Nothing else a Slack user sees changes.
 
@@ -662,7 +684,7 @@ Nothing else a Slack user sees changes.
 | failure | behaviour | where it shows |
 |---|---|---|
 | Printer off or unreachable | its task retries, 5 s doubling to 60 s; it stays listed | "No live connection … last status from …" in replies; one log line when it starts failing, one when it recovers |
-| Half-open printer socket | the silence limit ends the session at 90 s; it reconnects | the log |
+| Half-open printer socket, or a printer that stops sending status | the silence limit ends the session after 90 s without a status; it reconnects | the log |
 | Printer at a new IP | the next discovery (≤ 5 min) replaces the entry | the log; `refresh` shows it at once |
 | No network at boot | discovery retries every 30 s | the log |
 | Camera refuses video | `CaptureError::Refused` | "Screenshot unavailable: Printer refused video: …" |
@@ -776,7 +798,8 @@ Nothing else a Slack user sees changes.
    2. On `resin-pi`, enable and start the two Python units.
 
    Nothing on `resin-pi` changes in between, so this takes seconds.
-3. **Retiring `resin-pi`** is the user's call, after the Rust bot has run for a while.
+3. **Retiring `resin-pi`:** done 2026-12-13, at the user's word. Both Python units are
+   stopped and disabled, and its files are left, so the rollback still works.
 
 ## Testing
 
@@ -811,7 +834,7 @@ The user reviews and commits at each milestone.
 | 0 | **Facts and fixtures.** Done 2026-12-13 (see "Progress") | done; committed |
 | 1 | **The printer part:** `printers/`, `supervise.rs`, the watcher and render (logging only), `discover`, `snapshot`, `run --no-slack`, `deploy.sh` and `remote.sh` | **Shadow on `connect-pi` for a few days,** next to the Python. Discovers both printers. Its logged transitions match what the Python posted to #bots. A blackholed printer route (as tested on the old Pi) shows `Disconnected` within 90 s, and it reconnects by itself within a minute of the route's return. `snapshot` works for both printers. The Python is unaffected |
 | 2 | **The Slack part:** `slack.rs`, `bot/mention.rs`, uploads; then the cutover. Live since 2026-12-13 (see "Progress"); left: mentions tried in Slack, and the user's call on retiring the Python | Tests pass against the fake Slack. Live tests run in windows with `resinbot-bot` stopped on `resin-pi` (D12). **Cutover** as above. Every command matches the Python's replies (goldens, plus a look in Slack). A real print posts started and completed with a snapshot. `debug_reconnects` and a dropped WiFi both recover without a restart |
-| 3 | README, `docs/operations.md` (logs, rollback, what each failure looks like) | done 2026-12-13; the user decides when to retire `resin-pi` |
+| 3 | README, `docs/operations.md` (logs, rollback, what each failure looks like) | done 2026-12-13; `resin-pi` retired the same day |
 
 ## Settled with the user (2026-12-13)
 

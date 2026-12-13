@@ -92,8 +92,9 @@ pub struct Settings {
     pub discovery_every_while_none: Duration,
     /// Ask for status this often: an idle printer only answers, never sends by itself.
     pub status_every: Duration,
-    /// The printer answers every status request, so this long with no message at all means
-    /// the connection is dead even if the socket hasn't noticed.
+    /// The printer answers every status request with a status, so this long without one
+    /// means the connection is no use even if the socket hasn't noticed. Other messages
+    /// don't count: they don't show that the status is current.
     pub silence_limit: Duration,
     /// Limit on the TCP connect and websocket handshake together.
     pub connect_timeout: Duration,

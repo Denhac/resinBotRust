@@ -3,8 +3,8 @@
 For whoever looks after the bot. [README.md](../README.md) covers building and deploying,
 and [design.md](design.md) covers why it works as it does.
 
-`connect-pi` is the Pi it runs on, and `resin-pi` is the old Pi with the Python bot. The
-real host names are in `local/site.md`, which isn't in git.
+`connect-pi` is the Pi it runs on, and `resin-pi` is the old Pi, retired, with the Python
+bot still installed. The real host names are in `local/site.md`, which isn't in git.
 
 ## What is where
 
@@ -43,13 +43,13 @@ The journal has one line per change, not per poll. A quiet log means nothing has
 
 | line | means | do |
 |---|---|---|
-| `resinbot 0.2.0 started` and `Posting print transitions to <channel id>.` | it started | — |
+| `resinbot <version> started` and `Posting print transitions to <channel id>.` | it started | — |
 | `Connected to Slack` | Socket Mode is up | — |
 | `Connected to Slack again, as it asked` | Slack's routine renewal, every few hours | — |
 | `Found printer resin-left at <ip>` | a discovery pass found a new printer | — |
-| `Connected to printer at <ip>` | its connection is up; status from now on is live | — |
-| `Lost connection to printer at <ip>: no message for 90s` | the printer went quiet: switched off, off the WiFi, or a dead socket | nothing: it retries by itself. If the printer is on, see "A printer is unreachable" |
-| `Can't connect to printer at <ip>, will keep retrying: …` | the first failed retry. It keeps trying (5 s, doubling to 60 s) and only says so once | as above |
+| `Connected to printer at <ip>` | its first status over a new connection has arrived; status from now on is live | — |
+| `Lost connection to printer at <ip>: no status for 90s` | the printer stopped sending status: switched off, off the WiFi, a dead socket, or stuck firmware | nothing: it retries by itself. If the printer is on, see "A printer is unreachable" |
+| `Can't connect to printer at <ip>, will keep retrying: …` | the first failed retry, including a printer that hangs up or says nothing before its first status. It keeps trying (5 s, doubling to 60 s) and only says so once | as above |
 | `Connected to printer at <ip>, after N failed attempt(s)` | back | — |
 | `Printer <id> moved from <ip> to <ip>` | the same mainboard answered from a new address | — |
 | `Dropped printer at <ip>: …` | a `refresh` forgot a printer that neither answered nor was connected | — |
@@ -141,11 +141,12 @@ its mode, whether live or shadow.
 
   ```shell
   ssh -t connect-pi sudo systemctl disable --now resinbot
-  ssh -t resin-pi sudo systemctl enable --now resinbot-bot
+  ssh -t resin-pi sudo systemctl enable --now resinbot-server resinbot-bot
   ```
 
-  The Python bot asks its own printer server, `resinbot-server`, which still runs on
-  `resin-pi`. To come back, run the same commands with the roles swapped.
+  `resinbot-server` is the Python's printer server, which its bot asks. The Python bot
+  reaches Slack 30 to 80 s after it starts. To come back, stop and disable both Python
+  units, then enable `resinbot` again.
 
 ## Shadow mode
 
@@ -180,7 +181,7 @@ changed.
    journalctl -u resinbot -f
    ```
 
-   Expect "Lost connection … no message for 90s", then a reconnect within a minute of
+   Expect "Lost connection … no status for 90s", then a reconnect within a minute of
    the route coming back.
 3. **The whole service losing the network,** like a WiFi drop, but without losing SSH. As
    root:
@@ -199,17 +200,53 @@ changed.
    (`/run/systemd/system/resinbot.service.d/`), then run `daemon-reload` and restart.
    Within about 6 minutes, expect "Connected to Slack again, as it asked". Remove the
    drop-in afterwards.
+5. **Starting with no network.** As root, block it, restart, and let a timer lift the
+   block:
+
+   ```shell
+   systemctl set-property --runtime resinbot IPAddressDeny=any IPAddressAllow=localhost
+   systemd-run --on-active=60 systemctl set-property --runtime resinbot IPAddressDeny= IPAddressAllow=
+   systemctl restart resinbot
+   journalctl -u resinbot -f
+   ```
+
+   Expect:
+   - one warning each for the token check, Slack and discovery
+   - discovery retrying every 30 s
+   - everything connected within about 30 s of the block lifting, with no restarts
+
+   The empty settings left in `/run/systemd/system.control/resinbot.service.d/` go at the
+   next boot.
+6. **The watchdog.** As root:
+
+   ```shell
+   kill -STOP $(systemctl show -P MainPID resinbot)
+   journalctl -u resinbot -f
+   ```
+
+   Expect "Watchdog timeout (limit 1min)!" within a minute, then a restart 5 s later.
+7. **A failed deploy.** A failed deploy leaves the version it restored as "the version
+   before", so first copy `/usr/local/share/resinbot/previous/` aside on the Pi. Then, on
+   the build machine, with the real build copied aside:
+
+   ```shell
+   printf '#!/bin/sh\nexit 1\n' > target/aarch64-unknown-linux-musl/release/resinbot
+   deploy/deploy.sh --skip-build connect-pi
+   ```
+
+   Expect "the new version failed; the previous one (…) is running again", and exit
+   status 1. Afterwards:
+   - put the real build back in `target/`
+   - put the copy back as `previous/` on the Pi
+8. **A reboot:** `sudo systemctl reboot`. Expect the bot to start once the network is
+   online, then reach Slack and both printers within seconds, with no warnings.
 
 ## Retiring the old Pi
 
-When the Rust bot has run long enough that you no longer want the rollback, on `resin-pi`:
+Done on 2026-12-13, the day of the cutover: both Python units on `resin-pi` are stopped
+and disabled (`systemctl disable --now resinbot-server`, after `resinbot-bot` at the
+cutover). Its `/opt/resinBot` and `/etc/resinbot` are left in place, so the rollback above
+still works.
 
-```shell
-sudo systemctl disable --now resinbot-server
-```
-
-That stops the Python printer server, the half the Python bot needed. After that, going
-back means re-enabling both Python units.
-
-What happens to the Pi itself, and its `/opt/resinBot` and `/etc/resinbot`, is up to you.
-The settings file holds the Slack tokens, so delete it if the Pi is reused.
+If the Pi is reused or thrown away, delete `/etc/resinbot/resinbot.env` first: it holds
+the Slack tokens.

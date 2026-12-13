@@ -10,8 +10,8 @@ Slack bot, made to keep working when printers drop off and come back.
 rollback. [docs/design.md](docs/design.md) has the design, the reasons for it, and the
 progress.
 
-**Status:** live in Slack since 2026-12-13, replacing the Python bot, which is stopped
-and kept for a rollback (below).
+**Status:** live in Slack since 2026-12-13, replacing the Python bot. The old Pi was
+retired the same day, with the Python left installed for a rollback (below).
 
 ## Requirements
 
@@ -72,12 +72,12 @@ ssh connect-pi journalctl -u resinbot -g shadow      # the posts shadow mode wou
 
 ## Rolling back to the Python bot
 
-The Python resinBot stays installed on its old Pi, with its bot stopped and disabled. Only
-one bot may be connected to the Slack app at a time, so stop this one first:
+The Python resinBot stays installed on its old Pi, with both its units stopped and
+disabled. Only one bot may be connected to the Slack app at a time, so stop this one first:
 
 ```shell
 ssh -t connect-pi sudo systemctl disable --now resinbot
-ssh -t resin-pi sudo systemctl enable --now resinbot-bot
+ssh -t resin-pi sudo systemctl enable --now resinbot-server resinbot-bot
 ```
 
 To come back, run the same commands with the roles swapped.

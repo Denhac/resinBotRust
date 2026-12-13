@@ -102,9 +102,14 @@ fn layers_done(info: &PrintInfo) -> bool {
     total > 0 && info.current_layer.unwrap_or(0) >= total
 }
 
-/// The phase a status shows, or `None` before any machine status has arrived.
+/// The phase a status shows. `None` before any machine status has arrived, and when it has
+/// no code that could be read: an empty list would otherwise read as idle, and mid-print
+/// post a false "cancelled". (The Python read an empty list as idle.)
 pub fn print_phase(status: &Status) -> Option<Phase> {
-    let codes = status.current_status.as_ref()?;
+    let codes = status
+        .current_status
+        .as_ref()
+        .filter(|codes| !codes.is_empty())?;
     // A list can pair printing with other work, such as a file upload mid-print.
     if !codes.contains(&MACHINE_PRINTING) {
         return Some(if codes.iter().all(|c| *c == 0) {
@@ -237,12 +242,12 @@ mod tests {
     fn phases_match_the_python() {
         for case in golden("phases.json").1.as_array().unwrap() {
             let phase = Status::from_message(&case["status"]).and_then(|s| print_phase(&s));
-            assert_eq!(
-                phase.map(Phase::as_str),
-                case["phase"].as_str(),
-                "{}",
-                case["case"]
-            );
+            let expected = match case["case"].as_str() {
+                // A deliberate change: the Python read an empty list as idle.
+                Some("empty_list") => None,
+                _ => case["phase"].as_str(),
+            };
+            assert_eq!(phase.map(Phase::as_str), expected, "{}", case["case"]);
         }
     }
 
@@ -278,5 +283,36 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a_status_without_readable_codes_changes_nothing() {
+        let status = |codes: Value| {
+            Status::from_message(&serde_json::json!({"Status": {
+                "CurrentStatus": codes,
+                "PrintInfo": {"Status": 3, "CurrentLayer": 80, "TotalLayer": 200},
+            }}))
+            .unwrap()
+        };
+        let sample = |codes: Value| {
+            let mut p = printer("192.0.2.11", &serde_json::json!({"name": "resin-left"}));
+            p.status = Some(status(codes));
+            vec![p]
+        };
+        assert_eq!(print_phase(&status(serde_json::json!([]))), None);
+        assert_eq!(print_phase(&status(serde_json::json!(["x"]))), None);
+
+        let mut watcher = Watcher::default();
+        assert!(watcher.update(&sample(serde_json::json!([1]))).is_empty());
+        for unreadable in [serde_json::json!([]), serde_json::json!(["x"])] {
+            assert!(
+                watcher.update(&sample(unreadable)).is_empty(),
+                "no false cancel"
+            );
+        }
+        assert!(
+            watcher.update(&sample(serde_json::json!([1]))).is_empty(),
+            "no false start"
+        );
     }
 }
