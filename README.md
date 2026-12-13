@@ -6,10 +6,12 @@ snapshots, and posts print starts, pauses, completions and errors to a channel.
 
 It is a Rust rewrite of [resinBot](https://github.com/Denhac/resinBot)'s printer server and
 Slack bot, made to keep working when printers drop off and come back.
-[docs/design.md](docs/design.md) has the design, the reasons for it, and the progress.
+[docs/operations.md](docs/operations.md) is for whoever looks after it: logs, failures,
+rollback. [docs/design.md](docs/design.md) has the design, the reasons for it, and the
+progress.
 
-**Status:** phase 2 of 3, live in Slack since 2026-12-13. The Python bot is stopped, and
-kept for a rollback (below).
+**Status:** live in Slack since 2026-12-13, replacing the Python bot, which is stopped
+and kept for a rollback (below).
 
 ## Requirements
 
@@ -74,8 +76,8 @@ The Python resinBot stays installed on its old Pi, with its bot stopped and disa
 one bot may be connected to the Slack app at a time, so stop this one first:
 
 ```shell
-ssh connect-pi sudo systemctl disable --now resinbot
-ssh resin-pi sudo systemctl enable --now resinbot-bot
+ssh -t connect-pi sudo systemctl disable --now resinbot
+ssh -t resin-pi sudo systemctl enable --now resinbot-bot
 ```
 
 To come back, run the same commands with the roles swapped.

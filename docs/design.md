@@ -1,7 +1,7 @@
 # Design: resinBot in Rust
 
 Status: draft 3, 2026-12-13. The user settled draft 2's open questions the same day (see
-"Settled with the user"). Phase 0 is done (see "Progress").
+"Settled with the user"). All three phases are done, and the bot is live (see "Progress").
 
 Rewrites the Slack-to-printer pipeline of the Python resinBot (`Denhac/resinBot`, at
 `ded6401`) in Rust. That is the printer server (`printer_server.py`) and the Slack bot
@@ -157,8 +157,23 @@ quick rollback.
   The bot reconnected at once, with 0 restarts. The drop-in is gone again.
 - **Mentions in Slack:** the user tried the commands and confirmed every reply.
 - **Deployed as 0.2.0,** live.
-- **Left:** phase 3 (`docs/operations.md`), and the user's call on retiring `resin-pi`.
-  Its `resinbot-server` still runs, for the rollback.
+- The user committed phase 2 the same day.
+
+**Phase 3, done on 2026-12-13.**
+- `docs/operations.md`:
+  - what is installed where, and how to check the bot works
+  - what each log line means, and what each failure looks like in Slack and in the
+    journal
+  - the settings
+  - deploying and the three kinds of rollback: automatic, the previous build, and the
+    Python bot
+  - shadow mode
+  - the checks after a change: today's live tests as recipes
+  - retiring the old Pi
+- The README points to it.
+- The service had run from 13:33 with 0 restarts and no warnings when this was written.
+- **Left, and the user's call:** when to retire `resin-pi`. Its `resinbot-server` still
+  runs, for the rollback; `docs/operations.md` has the steps.
 
 ## Summary
 
@@ -796,7 +811,7 @@ The user reviews and commits at each milestone.
 | 0 | **Facts and fixtures.** Done 2026-12-13 (see "Progress") | done; committed |
 | 1 | **The printer part:** `printers/`, `supervise.rs`, the watcher and render (logging only), `discover`, `snapshot`, `run --no-slack`, `deploy.sh` and `remote.sh` | **Shadow on `connect-pi` for a few days,** next to the Python. Discovers both printers. Its logged transitions match what the Python posted to #bots. A blackholed printer route (as tested on the old Pi) shows `Disconnected` within 90 s, and it reconnects by itself within a minute of the route's return. `snapshot` works for both printers. The Python is unaffected |
 | 2 | **The Slack part:** `slack.rs`, `bot/mention.rs`, uploads; then the cutover. Live since 2026-12-13 (see "Progress"); left: mentions tried in Slack, and the user's call on retiring the Python | Tests pass against the fake Slack. Live tests run in windows with `resinbot-bot` stopped on `resin-pi` (D12). **Cutover** as above. Every command matches the Python's replies (goldens, plus a look in Slack). A real print posts started and completed with a snapshot. `debug_reconnects` and a dropped WiFi both recover without a restart |
-| 3 | README, `docs/operations.md` (logs, rollback, what each failure looks like) | written; the user decides when to retire `resin-pi` |
+| 3 | README, `docs/operations.md` (logs, rollback, what each failure looks like) | done 2026-12-13; the user decides when to retire `resin-pi` |
 
 ## Settled with the user (2026-12-13)
 
