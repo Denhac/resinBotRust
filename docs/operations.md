@@ -56,8 +56,12 @@ The journal has one line per change, not per poll. A quiet log means nothing has
 | `Posting to <channel>: …` | a print transition, as posted to #bots | — |
 | `Lost the Slack connection: …; reconnecting` | the connection to Slack died | nothing, unless it keeps happening |
 | `Can't connect to Slack, will keep retrying: …` | Slack or the internet is unreachable. It retries, from 1 s doubling to 60 s | check the Pi's internet |
+| `… Slack ended the connection at once (link_disabled)` | Slack won't keep a connection. `link_disabled` means Socket Mode is off in the Slack app's settings. It keeps retrying, up to once a minute | turn Socket Mode back on |
 | `No intact keyframe from … using the least damaged (N% concealed)` | the camera's WiFi lost packets; the snapshot is smeared, and the post says so | see "Snapshots come through smeared" |
-| `Failed to post to …` or `Couldn't answer a mention in …` | a Slack call failed, with Slack's reason | read the reason; `not_in_channel` means the bot must be invited |
+| `ffmpeg produced no frame from …; it last said: …` | ffmpeg got nothing from the camera; its last log lines say why | read them; `resinbot snapshot` on the Pi tries again by hand |
+| `Discovery: replies kept coming for 30s; stopped listening` | something on the network keeps answering the discovery broadcast | find it with `resinbot discover` |
+| `Failed to post to …: …; trying again in Ns` | Slack didn't answer a print transition's post. It tries again after 30 s, 1 and 2 minutes | nothing, unless it ends in "giving up" |
+| `Failed to post to …, giving up: …` or `Couldn't answer a mention in …` | a Slack call failed, with Slack's reason | read the reason; `not_in_channel` means the bot must be invited |
 | `… exiting so that systemd starts the service again` | a part of it stopped. systemd restarts it 5 s later | look at the lines before it; tell the maintainer if it repeats |
 
 For more detail, set `RUST_LOG=resinbot=debug` in the settings file and restart.

@@ -24,8 +24,10 @@ use crate::slack::Slack;
 
 /// How often systemd's watchdog hears that all is well (the unit's WatchdogSec is 60).
 const WATCHDOG_EVERY: Duration = Duration::from_secs(15);
-/// How long stopping waits for a capture in progress to switch its camera stream off.
-const CAPTURE_GRACE: Duration = Duration::from_secs(10);
+/// How long stopping waits for a capture in progress to finish and switch its camera stream
+/// off. Most take seconds; one on a poor link can take two minutes. It stays under the unit's
+/// TimeoutStopSec (90 s), after which systemd kills the process.
+const CAPTURE_GRACE: Duration = Duration::from_secs(80);
 
 #[derive(Parser)]
 #[command(
@@ -210,9 +212,13 @@ async fn answer_mentions(
 
 async fn discover() -> Result<()> {
     let settings = Settings::default();
-    let found = printers::discover(settings.discovery_target, settings.discovery_quiet)
-        .await
-        .context("discovery failed")?;
+    let found = printers::discover(
+        settings.discovery_target,
+        settings.discovery_quiet,
+        settings.discovery_limit,
+    )
+    .await
+    .context("discovery failed")?;
     if found.is_empty() {
         println!("No printers answered.");
     }
@@ -231,9 +237,13 @@ async fn discover() -> Result<()> {
 /// name or model.
 async fn find_printer(wanted: &str) -> Result<(Ipv4Addr, printers::sdcp::Identity)> {
     let settings = Settings::default();
-    let found = printers::discover(settings.discovery_target, settings.discovery_quiet)
-        .await
-        .context("discovery failed")?;
+    let found = printers::discover(
+        settings.discovery_target,
+        settings.discovery_quiet,
+        settings.discovery_limit,
+    )
+    .await
+    .context("discovery failed")?;
     let word = wanted.to_lowercase();
     let mut matches: Vec<_> = found
         .iter()

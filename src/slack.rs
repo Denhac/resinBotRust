@@ -47,6 +47,9 @@ pub struct Timings {
     /// Wait between failed connection attempts, doubling from the first to the second.
     pub retry_min: Duration,
     pub retry_max: Duration,
+    /// Slack's routine renewals come hours apart (minutes with `debug_reconnects`). One
+    /// sooner than this after `hello` counts as a failed attempt.
+    pub renew_min: Duration,
 }
 
 impl Default for Timings {
@@ -58,6 +61,7 @@ impl Default for Timings {
             ping_every: Duration::from_secs(30),
             retry_min: Duration::from_secs(1),
             retry_max: Duration::from_secs(60),
+            renew_min: Duration::from_secs(30),
         }
     }
 }
@@ -419,6 +423,7 @@ async fn session(
 
     let mut ping = interval_at(Instant::now() + timings.ping_every, timings.ping_every);
     let mut last_frame = Instant::now();
+    let mut hello_at = None;
     loop {
         let silence_left = timings.silence_limit.saturating_sub(last_frame.elapsed());
         let frame = tokio::select! {
@@ -458,6 +463,9 @@ async fn session(
                 return Ended::Lost("acknowledging an envelope failed".into());
             }
         }
+        if envelope["type"] == "hello" {
+            hello_at = Some(Instant::now());
+        }
         match envelope["type"].as_str() {
             Some("hello") if failures > 0 => {
                 log::info!("Connected to Slack, after {failures} failed attempt(s)");
@@ -465,8 +473,16 @@ async fn session(
             Some("hello") if renewed => log::info!("Connected to Slack again, as it asked"),
             Some("hello") => log::info!("Connected to Slack"),
             Some("disconnect") => {
-                log::debug!("Slack asks for a new connection ({})", envelope["reason"]);
+                let reason = envelope["reason"].as_str().unwrap_or("no reason given");
+                log::debug!("Slack asks for a new connection ({reason})");
                 let _ = timeout(Duration::from_secs(1), socket.close(None)).await;
+                // One at once means Slack won't keep a connection, as when Socket Mode is
+                // switched off for the app (`link_disabled`): back off, as after a failure.
+                if hello_at.is_none_or(|at: Instant| at.elapsed() < timings.renew_min) {
+                    return Ended::NotConnected(format!(
+                        "Slack ended the connection at once ({reason})"
+                    ));
+                }
                 return Ended::Renew;
             }
             Some("events_api") => {
@@ -641,15 +657,20 @@ mod tests {
             ping_every: Duration::from_millis(100),
             retry_min: Duration::from_millis(20),
             retry_max: Duration::from_millis(100),
+            renew_min: Duration::from_millis(200),
         }
     }
 
     fn client(api: &str) -> Slack {
+        client_with(api, quick())
+    }
+
+    fn client_with(api: &str, timings: Timings) -> Slack {
         Slack::build(
             format!("{api}api/"),
             "xoxb-test".into(),
             "xapp-test".into(),
-            quick(),
+            timings,
             false,
         )
         .unwrap()
@@ -660,8 +681,10 @@ mod tests {
     enum Socket {
         /// hello, a mention, the same mention again (as Slack's retry), then stays.
         Mentions,
-        /// hello, then asks for a new connection.
+        /// hello, then asks for a new connection 300 ms later, as a routine renewal.
         Disconnect,
+        /// hello, then asks for a new connection at once.
+        DisconnectAtOnce,
         /// hello, then never reads or sends again: no pongs either.
         Mute,
     }
@@ -689,7 +712,14 @@ mod tests {
                     ws.send(Frame::text(hello)).await.unwrap();
                     match plan(n) {
                         Socket::Mute => std::future::pending::<()>().await,
-                        Socket::Disconnect => {
+                        Socket::Disconnect | Socket::DisconnectAtOnce => {
+                            if let Socket::Disconnect = plan(n) {
+                                // Reading answers the bot's pings meanwhile.
+                                let _ = timeout(Duration::from_millis(300), async {
+                                    while ws.next().await.is_some() {}
+                                })
+                                .await;
+                            }
                             let bye = json!({"type": "disconnect", "reason": "refresh_requested"});
                             let _ = ws.send(Frame::text(bye.to_string())).await;
                             // Stay lively, so only honouring the request ends this connection.
@@ -807,6 +837,41 @@ mod tests {
             3,
             "a new URL for each connection"
         );
+    }
+
+    #[tokio::test]
+    async fn a_routine_renewal_reconnects_at_once() {
+        let socket = fake_socket(|n| match n {
+            0 => Socket::Disconnect,
+            _ => Socket::Mentions,
+        })
+        .await;
+        let (api, _) = fake_api(socket_api(socket.url.clone())).await;
+        let (tx, mut rx) = mpsc::channel(8);
+        // A failed attempt would wait 3 s before the next.
+        let timings = Timings {
+            retry_min: Duration::from_secs(3),
+            ..quick()
+        };
+        let _listening = AbortOnDrop::new(tokio::spawn(listen(client_with(&api, timings), tx)));
+        let mention = timeout(Duration::from_millis(1500), rx.recv()).await;
+        assert!(
+            mention.is_ok(),
+            "a mention over the second connection, at once"
+        );
+        assert_eq!(socket.connections.load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn backs_off_when_slack_ends_every_connection_at_once() {
+        let socket = fake_socket(|_| Socket::DisconnectAtOnce).await;
+        let (api, _) = fake_api(socket_api(socket.url.clone())).await;
+        let (tx, _rx) = mpsc::channel(8);
+        let _listening = AbortOnDrop::new(tokio::spawn(listen(client(&api), tx)));
+        // Waits of 20, 40, 80, then 100 ms: about 8 connections in 700 ms, not hundreds.
+        tokio::time::sleep(Duration::from_millis(700)).await;
+        let connections = socket.connections.load(Ordering::SeqCst);
+        assert!((4..=12).contains(&connections), "{connections} connections");
     }
 
     #[tokio::test]

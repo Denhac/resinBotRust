@@ -188,7 +188,7 @@ the Pi was retired later that day (phase 3).
   - a failed deploy rolled back
   - a reboot
   - a start with no network
-- Findings 4 to 7 are open.
+- Findings 4 to 7 were fixed next, as 0.2.2, each with tests that fail when it is undone.
 
 ## Summary
 
@@ -676,6 +676,8 @@ restart takes a new baseline and never announces a print already underway.
    audit). The Python counted any message.
 10. **A status with no readable machine status code is skipped** (0.2.1). The Python read
     an empty list as idle, which mid-print would post a false "cancelled".
+11. **A transition's post Slack doesn't answer is tried again** (0.2.2) after 30 s, 1 and 2
+    minutes. The Python lost it.
 
 Nothing else a Slack user sees changes.
 
@@ -689,10 +691,10 @@ Nothing else a Slack user sees changes.
 | No network at boot | discovery retries every 30 s | the log |
 | Camera refuses video | `CaptureError::Refused` | "Screenshot unavailable: Printer refused video: …" |
 | No intact keyframe | the least damaged frame | the "smeared" note |
-| ffmpeg missing or hung | an error, or SIGTERM then SIGKILL at the deadline | "Screenshot unavailable: …" |
-| Slack connection drops | reconnect with backoff; Slack redelivers unacked envelopes | the log |
+| ffmpeg missing or hung | an error, or SIGTERM then SIGKILL at the deadline. With no frame, the log has ffmpeg's last lines | "Screenshot unavailable: …" |
+| Slack connection drops | reconnect with backoff; Slack redelivers unacked envelopes. Slack ending connections at once is backed off too | the log |
 | Slack token wrong | the process exits non-zero; systemd retries | `systemctl status`, the journal |
-| A Slack call fails | the error is logged; a mention's reply says what failed when it can still post | the log, the thread |
+| A Slack call fails | the error is logged; a mention's reply says what failed when it can still post. A transition's post that got no answer is tried again for 3.5 minutes | the log, the thread |
 | A panic in a printer session | retried like a failed connect | the journal |
 | Any other task ends | the process exits; systemd restarts it in 5 s; printers reconnect at once | the journal |
 | A stuck runtime | no watchdog pings; systemd restarts the service after 60 s | the journal |

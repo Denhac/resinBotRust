@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.2: the rest of the error audit (findings 4 to 7)
+
+- A transition's post that Slack doesn't answer is tried again after 30 s, 1 and 2
+  minutes, with the same text and snapshot. One Slack refuses isn't. Before, a Slack or
+  network outage as a print finished lost the post.
+- When Slack ends a connection less than 30 s after opening it, as it would with Socket
+  Mode switched off for the app, the bot backs off as after a failed attempt instead of
+  reconnecting at once, over and over. Routine renewals still reconnect at once.
+- When ffmpeg produces no frame, the log has its last few lines, which say why.
+- A discovery pass ends after 30 s even if replies keep coming.
+- Stopping waits up to 80 s, not 10, for a snapshot in progress, so its stream is
+  switched off; the unit's `TimeoutStopSec=90` is now explicit.
+- A "video on" with no answer is followed by "video off", in case it got through.
+
 ## 0.2.1: fixes from the error audit (docs/error-audit.md)
 
 - A printer counts as connected from its first status, not from the websocket handshake,

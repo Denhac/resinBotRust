@@ -200,8 +200,12 @@ impl Printers {
     async fn discover_and_apply(&self, drop_missing: bool) -> io::Result<Refresh> {
         let _pass = self.shared.discovery.lock().await;
         let settings = &self.shared.settings;
-        let found =
-            discovery::discover(settings.discovery_target, settings.discovery_quiet).await?;
+        let found = discovery::discover(
+            settings.discovery_target,
+            settings.discovery_quiet,
+            settings.discovery_limit,
+        )
+        .await?;
         Ok(self.apply(found, drop_missing))
     }
 

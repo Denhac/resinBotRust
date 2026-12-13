@@ -6,6 +6,7 @@
 //! ffmpeg's own reports of what it concealed: it takes the first keyframe decoded whole,
 //! or else the least damaged one.
 
+use std::collections::VecDeque;
 use std::io;
 use std::net::Ipv4Addr;
 use std::path::Path;
@@ -96,15 +97,19 @@ impl Default for Window {
 }
 
 /// Takes one screenshot from printer `ip`. The stream is switched off again however the
-/// grab went.
+/// grab went, and also when "video on" got no answer: it may have got through all the same.
 pub(super) async fn capture(
     settings: &Settings,
     ip: Ipv4Addr,
     mainboard_id: Option<&str>,
 ) -> Result<Screenshot, CaptureError> {
-    let answer = video_command(settings, ip, mainboard_id, true).await?;
-    let url = video_url(&answer, ip)?;
-    let result = grab(&settings.ffmpeg, &url, &Window::default()).await;
+    let on = video_command(settings, ip, mainboard_id, true).await;
+    let result = match on.and_then(|answer| video_url(&answer, ip)) {
+        Ok(url) => grab(&settings.ffmpeg, &url, &Window::default()).await,
+        Err(CaptureError::NoReply) => Err(CaptureError::NoReply),
+        // Unreachable, or refused: the stream isn't on.
+        Err(e) => return Err(e),
+    };
     if let Err(e) = video_command(settings, ip, mainboard_id, false).await {
         log::warn!("Failed to disable video stream for {ip}: {e}");
     }
@@ -218,6 +223,7 @@ async fn grab(ffmpeg: &Path, url: &str, window: &Window) -> Result<Screenshot, C
     let deadline = Instant::now() + window.total;
     let mut best: Option<Screenshot> = None;
     let mut tries = 0u32;
+    let mut last_words = Vec::new();
     for _ in 0..window.sessions {
         if deadline.saturating_duration_since(Instant::now()) < window.min_session {
             break;
@@ -251,9 +257,20 @@ async fn grab(ffmpeg: &Path, url: &str, window: &Window) -> Result<Screenshot, C
                 }
             }
         }
-        session.stop(window.stop_grace).await;
+        last_words = session.stop(window.stop_grace).await;
     }
-    let best = best.ok_or(CaptureError::NoFrame)?;
+    let Some(best) = best else {
+        // The reply says only "ffmpeg produced no frame", as the Python's did; why is here.
+        log::warn!(
+            "ffmpeg produced no frame from {url}; it last said: {}",
+            if last_words.is_empty() {
+                "nothing".to_owned()
+            } else {
+                last_words.join(" | ")
+            }
+        );
+        return Err(CaptureError::NoFrame);
+    };
     log::info!(
         "No intact keyframe from {url} in {tries} tries; using the least damaged ({:.0}% concealed)",
         best.damage * 100.0
@@ -266,8 +283,13 @@ struct Ffmpeg {
     child: Child,
     frames: mpsc::Receiver<(Vec<u8>, f64)>,
     _reader: AbortOnDrop<()>,
-    _errors: AbortOnDrop<()>,
+    /// Reads its log; ends when ffmpeg does, with the last lines.
+    errors: AbortOnDrop<Vec<String>>,
 }
+
+/// How many of ffmpeg's last log lines are kept, and how much of each.
+const LAST_WORDS: usize = 5;
+const LAST_WORDS_LINE: usize = 300;
 
 impl Ffmpeg {
     fn start(ffmpeg: &Path, url: &str) -> Result<Ffmpeg, CaptureError> {
@@ -288,12 +310,14 @@ impl Ffmpeg {
             ));
         };
 
-        // stderr: each frame's damage, in order. The channel closes when ffmpeg exits.
+        // stderr: each frame's damage, in order. The channel closes when ffmpeg exits. The
+        // last few lines are kept, to say why when there is no frame.
         let (damage_tx, mut damages) = mpsc::unbounded_channel();
         let errors = tokio::spawn(async move {
             let mut stderr = BufReader::new(stderr);
             let mut parser = DamageParser::default();
             let mut line = Vec::new();
+            let mut last = VecDeque::new();
             loop {
                 line.clear();
                 match (&mut stderr)
@@ -301,10 +325,18 @@ impl Ffmpeg {
                     .read_until(b'\n', &mut line)
                     .await
                 {
-                    Ok(0) | Err(_) => return,
+                    Ok(0) | Err(_) => return Vec::from(last),
                     Ok(_) => {
                         if let Some(damage) = parser.line(&line) {
                             let _ = damage_tx.send(damage);
+                        }
+                        let text = String::from_utf8_lossy(&line);
+                        let text = text.trim();
+                        if !text.is_empty() {
+                            if last.len() == LAST_WORDS {
+                                last.pop_front();
+                            }
+                            last.push_back(text.chars().take(LAST_WORDS_LINE).collect());
                         }
                     }
                 }
@@ -328,7 +360,7 @@ impl Ffmpeg {
             child,
             frames,
             _reader: AbortOnDrop::new(reader),
-            _errors: AbortOnDrop::new(errors),
+            errors: AbortOnDrop::new(errors),
         })
     }
 
@@ -351,12 +383,18 @@ impl Ffmpeg {
         let _ = self.child.start_kill();
     }
 
-    /// Ends ffmpeg: SIGTERM, then SIGKILL after `grace`; and reaps it.
-    async fn stop(mut self, grace: Duration) {
+    /// Ends ffmpeg: SIGTERM, then SIGKILL after `grace`; reaps it, and returns the last lines
+    /// of its log.
+    async fn stop(mut self, grace: Duration) -> Vec<String> {
         self.terminate();
         if timeout(grace, self.child.wait()).await.is_err() {
             self.kill();
             let _ = self.child.wait().await;
+        }
+        // Its log ends with it, unless something it started holds it open: don't wait long.
+        match timeout(Duration::from_secs(1), self.errors.join()).await {
+            Ok(Ok(last)) => last,
+            _ => Vec::new(),
         }
     }
 }
@@ -606,6 +644,27 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn keeps_ffmpegs_last_words() {
+        let ffmpeg = fake_ffmpeg(
+            "failing",
+            "for n in 1 2 3 4 5 6; do echo \"line $n\" >&2; done; \
+             echo 'rtsp://x: Server returned 404 Not Found' >&2; echo >&2; exit 1",
+        );
+        let mut session = Ffmpeg::start(&ffmpeg, "rtsp://x").unwrap();
+        assert!(session.frames.recv().await.is_none());
+        assert_eq!(
+            session.stop(Duration::from_millis(500)).await,
+            [
+                "line 3",
+                "line 4",
+                "line 5",
+                "line 6",
+                "rtsp://x: Server returned 404 Not Found"
+            ]
+        );
+    }
+
+    #[tokio::test]
     async fn says_when_ffmpeg_is_missing() {
         let missing = Path::new("/nonexistent/ffmpeg");
         assert_eq!(
@@ -614,10 +673,9 @@ mod tests {
         );
     }
 
-    /// The whole capture against a fake printer, whose ffmpeg finds nothing: the stream is
-    /// still switched off afterwards.
-    #[tokio::test]
-    async fn switches_the_stream_off_even_when_the_grab_fails() {
+    /// A printer on 127.0.0.1 that writes down each video request's `Enable`, and answers
+    /// it, or hangs up on "on" without answering. Returns its port and what it saw.
+    async fn fake_camera_printer(answer_on: bool) -> (u16, Arc<Mutex<Vec<u64>>>) {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
         let seen = Arc::new(Mutex::new(Vec::new()));
@@ -629,13 +687,24 @@ mod tests {
                 let mut socket = tokio_tungstenite::accept_async(tcp).await.unwrap();
                 if let Some(Ok(Frame::Text(request))) = socket.next().await {
                     let request: Value = serde_json::from_str(&request).unwrap();
-                    log.lock()
-                        .unwrap()
-                        .push(request["Data"]["Data"]["Enable"].as_u64().unwrap());
+                    let enable = request["Data"]["Data"]["Enable"].as_u64().unwrap();
+                    log.lock().unwrap().push(enable);
+                    if enable == 1 && !answer_on {
+                        let _ = socket.close(None).await;
+                        continue;
+                    }
                     socket.send(Frame::text(answer.clone())).await.unwrap();
                 }
             }
         });
+        (port, seen)
+    }
+
+    /// The whole capture against a fake printer, whose ffmpeg finds nothing: the stream is
+    /// still switched off afterwards.
+    #[tokio::test]
+    async fn switches_the_stream_off_even_when_the_grab_fails() {
+        let (port, seen) = fake_camera_printer(true).await;
         let settings = Settings {
             ws_port: port,
             ffmpeg: fake_ffmpeg("nothing", "exit 1"),
@@ -644,5 +713,18 @@ mod tests {
         let result = capture(&settings, Ipv4Addr::LOCALHOST, Some("0123456789ab0011")).await;
         assert_eq!(result, Err(CaptureError::NoFrame));
         assert_eq!(*seen.lock().unwrap(), vec![1, 0], "on, then off");
+    }
+
+    #[tokio::test]
+    async fn switches_the_stream_off_when_video_on_gets_no_answer() {
+        let (port, seen) = fake_camera_printer(false).await;
+        let settings = Settings {
+            ws_port: port,
+            ffmpeg: fake_ffmpeg("unused", "exit 1"),
+            ..Settings::default()
+        };
+        let result = capture(&settings, Ipv4Addr::LOCALHOST, Some("0123456789ab0011")).await;
+        assert_eq!(result, Err(CaptureError::NoReply));
+        assert_eq!(*seen.lock().unwrap(), vec![1, 0], "on, then off in case");
     }
 }

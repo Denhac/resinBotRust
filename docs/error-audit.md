@@ -32,9 +32,9 @@ What was found:
 - one gap in the same family as the Python's bug: old status shown as live (finding 2)
 - a few smaller gaps (findings 3 to 7)
 
-None of these has happened in production. Findings 1 to 3 are fixed in 0.2.1, which is
-live; the rest are open, each with a proposed fix. The live checks from the first pass
-were run on 2026-12-13, and all passed ("Live checks", below).
+None of these has happened in production. Findings 1 to 3 were fixed in 0.2.1, and 4 to
+7 in 0.2.2. Each fix has a test that fails when the fix is undone. The live checks from
+the first pass were run on 2026-12-13, and all passed ("Live checks", below).
 
 ## Findings, most serious first
 
@@ -113,7 +113,7 @@ websocket handshake, and any frame keeps it live.
   - `a_status_without_readable_codes_changes_nothing` checks that the watcher posts
     nothing for such statuses mid-print.
 
-### 4. A transition post that fails is lost (read)
+### 4. A transition post that fails is lost (read; fixed in 0.2.2)
 
 - **What happens:**
   - `watch` logs `Failed to post to …` and moves on, and the watcher has already passed the
@@ -125,8 +125,13 @@ websocket handshake, and any frame keeps it live.
     over a few minutes.
   - Transitions during the retries are still caught by the next sample.
   - Or leave it: the log has the text that would have been posted.
+- **Done in 0.2.2:**
+  - Retries after 30 s, 1 and 2 minutes, with the text and snapshot from the first try.
+  - The cost: if a post got through but its answer was lost, it shows twice.
+  - Tests cover: a retry that then succeeds, giving up after the last retry, a refusal
+    that isn't retried, and a completion that keeps its snapshot.
 
-### 5. Reconnecting after Slack's `disconnect` has no pause (read)
+### 5. Reconnecting after Slack's `disconnect` has no pause (read; fixed in 0.2.2)
 
 - **What happens:**
   - A `disconnect` from Slack reconnects at once, which is right for its routine renewals.
@@ -135,8 +140,11 @@ websocket handshake, and any frame keeps it live.
     Socket Mode is switched off for the app.
 - **Fix:** a `disconnect` that comes within a few seconds of `hello` counts as a failed
   attempt, so the backoff applies.
+- **Done in 0.2.2,** with 30 s as the line. Routine renewals come hours apart, or minutes
+  with `debug_reconnects`. There are two tests: one for the backoff, and one that a routine
+  renewal still reconnects at once. Each catches the mistake the other can't.
 
-### 6. ffmpeg's own errors are thrown away (read)
+### 6. ffmpeg's own errors are thrown away (read; fixed in 0.2.2)
 
 - **What happens:**
   - Only the damage reports are read from ffmpeg's log.
@@ -144,8 +152,12 @@ websocket handshake, and any frame keeps it live.
     "ffmpeg produced no frame", and the log gives no reason.
 - **Fix:** keep ffmpeg's last few log lines, and log them with `NoFrame`. This only helps
   diagnosis.
+- **Done in 0.2.2:**
+  - The last 5 lines go into the warning "ffmpeg produced no frame from …; it last said:
+    …".
+  - The reply in Slack keeps the Python's text.
 
-### 7. Smaller gaps (read)
+### 7. Smaller gaps (read; all fixed in 0.2.2)
 
 - **A discovery pass has no overall limit:**
   - A pass ends after 5 s without a reply, and every reply restarts that wait, a duplicate
@@ -153,6 +165,7 @@ websocket handshake, and any frame keeps it live.
   - A device that repeats its reply every few seconds would hold up discovery for as long
     as it kept doing so, and every `refresh` would time out.
   - **Fix:** a deadline for the whole pass, say 30 s.
+  - **Done:** 30 s (`discovery_limit`), with a test whose printer never stops replying.
 - **Stopping during a snapshot:**
   - Stop waits 10 s for a capture in progress, but a capture can take up to about two
     minutes.
@@ -160,11 +173,20 @@ websocket handshake, and any frame keeps it live.
     switch the stream off.
   - systemd allows 90 s to stop, so the wait could be longer, at the cost of a slower deploy
     when this happens.
+  - **Done:**
+    - The wait is now 80 s, and the unit states `TimeoutStopSec=90`.
+    - A capture that runs past 80 s, on a poor link, is still cut short.
+    - This one has no test: it's a constant.
 - **"Video on" with no answer:**
   - If the answer to "video on" is lost, the printer may have switched the stream on anyway,
     and the bot never sends "video off".
   - This is probably harmless if the stream limit counts viewers rather than requests. That
     hasn't been checked.
+  - **Done:**
+    - "Video off" now follows a "video on" that got no answer, in case it got through.
+    - It isn't sent when the printer was unreachable or refused, since the stream is off
+      then.
+    - Tested with a fake printer that hangs up on "video on".
 
 ## Checked: works as designed
 

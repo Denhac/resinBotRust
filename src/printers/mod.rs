@@ -84,8 +84,10 @@ pub struct Settings {
     pub ws_port: u16,
     /// Where the discovery probe goes.
     pub discovery_target: SocketAddr,
-    /// A discovery pass ends after this long with no reply.
+    /// A discovery pass ends after this long with no reply...
     pub discovery_quiet: Duration,
+    /// ...or after this long in all, even if replies keep coming.
+    pub discovery_limit: Duration,
     /// Background discovery runs this often once a printer is known...
     pub discovery_every: Duration,
     /// ...and this often until then (say the WiFi isn't up yet at boot).
@@ -113,6 +115,7 @@ impl Default for Settings {
             ws_port: 3030,
             discovery_target: SocketAddr::from((Ipv4Addr::BROADCAST, 3000)),
             discovery_quiet: Duration::from_secs(5),
+            discovery_limit: Duration::from_secs(30),
             discovery_every: Duration::from_secs(300),
             discovery_every_while_none: Duration::from_secs(30),
             status_every: Duration::from_secs(30),

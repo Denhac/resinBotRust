@@ -14,6 +14,8 @@ EnvironmentFile=/etc/resinbot/resinbot.env
 Restart=always
 RestartSec=5
 WatchdogSec=60
+# Stopping waits up to 80 s for a camera snapshot in progress (CAPTURE_GRACE in main.rs).
+TimeoutStopSec=90
 
 DynamicUser=yes
 NoNewPrivileges=yes

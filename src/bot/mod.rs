@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use chrono::{DateTime, Local, TimeZone};
 use regex::Regex;
-use tokio::time::{MissedTickBehavior, interval};
+use tokio::time::{MissedTickBehavior, interval, sleep};
 
 use crate::printers::{CaptureError, Printer, Printers, Refresh, RefreshError, Screenshot};
 use crate::slack::SlackError;
@@ -105,9 +105,16 @@ impl NotifyChannel {
 
 /// How often the watcher samples the printers. Their status is cached, so this is cheap.
 const SAMPLE_EVERY: Duration = Duration::from_secs(10);
+/// The waits before trying a transition's post again, when Slack didn't answer.
+const POST_RETRIES: [Duration; 3] = [
+    Duration::from_secs(30),
+    Duration::from_secs(60),
+    Duration::from_secs(120),
+];
 
 /// Samples the printers forever and posts each print transition to `channel`. A completed
-/// print's capture can take a minute; transitions meanwhile are caught by the next sample.
+/// print's capture can take a minute, and a post Slack doesn't answer is tried again for a
+/// few minutes; transitions meanwhile are caught by the next sample.
 pub async fn watch<F: Fleet, C: Chat>(fleet: F, chat: C, channel: String) {
     let mut channel = NotifyChannel::new(channel);
     let mut watcher = Watcher::default();
@@ -116,8 +123,11 @@ pub async fn watch<F: Fleet, C: Chat>(fleet: F, chat: C, channel: String) {
     loop {
         tick.tick().await;
         for event in watcher.update(&fleet.printers()) {
-            if let Err(e) = post_event(&fleet, &chat, &mut channel, &event, &Local::now()).await {
-                log::warn!("Failed to post to {}: {e}", channel.configured);
+            let now = Local::now();
+            if let Err(e) =
+                post_event(&fleet, &chat, &mut channel, &event, &now, &POST_RETRIES).await
+            {
+                log::warn!("Failed to post to {}, giving up: {e}", channel.configured);
             }
         }
     }
@@ -146,13 +156,17 @@ pub async fn watch_shadow<F: Fleet>(fleet: F, channel: String) {
     }
 }
 
-/// Posts one transition, with a camera frame when a print completed.
+/// Posts one transition, with a camera frame when a print completed. When Slack doesn't
+/// answer (it or the network is down), the post is tried again after each of `retries`, with
+/// the same text and frame. A post Slack refused isn't tried again. (The Python never
+/// retried; a lost answer to a post that got through means it shows twice.)
 pub async fn post_event<F: Fleet, C: Chat, Tz: TimeZone>(
     fleet: &F,
     chat: &C,
     channel: &mut NotifyChannel,
     event: &Event,
     now: &DateTime<Tz>,
+    retries: &[Duration],
 ) -> Result<(), SlackError>
 where
     Tz::Offset: std::fmt::Display,
@@ -177,17 +191,42 @@ where
         channel.configured,
         text.replace('\n', " | ")
     );
+    let mut waits = retries.iter();
+    loop {
+        let result = send_event(chat, channel, event, &text, jpeg.clone()).await;
+        let Err(SlackError::Failed(why)) = &result else {
+            return result;
+        };
+        let Some(wait) = waits.next() else {
+            return result;
+        };
+        log::warn!(
+            "Failed to post to {}: {why}; trying again in {}s",
+            channel.configured,
+            wait.as_secs()
+        );
+        sleep(*wait).await;
+    }
+}
 
+/// Sends one transition's post: the text, with the frame when there is one.
+async fn send_event<C: Chat>(
+    chat: &C,
+    channel: &mut NotifyChannel,
+    event: &Event,
+    text: &str,
+    jpeg: Option<Vec<u8>>,
+) -> Result<(), SlackError> {
     let Some(jpeg) = jpeg else {
-        channel.id = Some(chat.post(&channel.configured, &text, None).await?);
+        channel.id = Some(chat.post(&channel.configured, text, None).await?);
         return Ok(());
     };
     let (id, comment) = match &channel.id {
-        Some(id) => (id.clone(), Some(text)),
+        Some(id) => (id.clone(), Some(text.to_owned())),
         None => {
             // Nothing posted since the start, so the ID is still unknown: post the text to
             // learn it, and let the photo follow as its own message.
-            let id = chat.post(&channel.configured, &text, None).await?;
+            let id = chat.post(&channel.configured, text, None).await?;
             channel.id = Some(id.clone());
             (id, None)
         }
@@ -263,6 +302,10 @@ pub mod fakes {
     pub struct FakeChat {
         pub calls: Arc<Mutex<Vec<Value>>>,
         pub fail_uploads: bool,
+        /// This many posts, from the first, get no answer from Slack.
+        pub unanswered_posts: usize,
+        /// Slack refuses every post.
+        pub refuse_posts: bool,
     }
 
     impl Chat for FakeChat {
@@ -276,7 +319,18 @@ pub mod fakes {
             if let Some(ts) = thread_ts {
                 call["thread_ts"] = ts.into();
             }
-            self.calls.lock().unwrap().push(call);
+            let mut calls = self.calls.lock().unwrap();
+            calls.push(call);
+            let posts = calls
+                .iter()
+                .filter(|c| c["call"] == "chat.postMessage")
+                .count();
+            if posts <= self.unanswered_posts {
+                return Err(SlackError::Failed("chat.postMessage: timed out".into()));
+            }
+            if self.refuse_posts {
+                return Err(SlackError::Refused("not_in_channel".into()));
+            }
             Ok("C0000000001".into())
         }
 
@@ -345,7 +399,7 @@ mod tests {
                 name: "resin-right".into(),
                 info: PrintInfo::from_json(&case["info"]),
             };
-            post_event(&fleet, &chat, &mut channel, &event, &now(&about))
+            post_event(&fleet, &chat, &mut channel, &event, &now(&about), &[])
                 .await
                 .unwrap();
             let calls = chat.calls.lock().unwrap().clone();
@@ -378,7 +432,7 @@ mod tests {
             info: PrintInfo::default(),
         };
         let (about, _) = golden("post_event.json");
-        post_event(&fleet, &chat, &mut channel, &event, &now(&about))
+        post_event(&fleet, &chat, &mut channel, &event, &now(&about), &[])
             .await
             .unwrap();
         let calls = chat.calls.lock().unwrap().clone();
@@ -387,5 +441,101 @@ mod tests {
         assert!(calls[1]["text"].as_str().unwrap().ends_with(
             "_:camera_with_flash: Screenshot upload failed: Slack refused it: not_in_channel_"
         ));
+    }
+
+    /// Posts a "started" transition through `chat`, retrying after 1 ms up to 3 times.
+    async fn post_started(chat: &FakeChat) -> Result<(), SlackError> {
+        let event = Event {
+            kind: EventKind::Started,
+            ip: "192.0.2.12".parse().unwrap(),
+            name: "resin-right".into(),
+            info: PrintInfo::default(),
+        };
+        let mut channel = NotifyChannel::new("C0000000009".into());
+        let (about, _) = golden("post_event.json");
+        let retries = [Duration::from_millis(1); 3];
+        let fleet = FakeFleet::default();
+        post_event(&fleet, chat, &mut channel, &event, &now(&about), &retries).await
+    }
+
+    fn texts(chat: &FakeChat) -> Vec<String> {
+        let calls = chat.calls.lock().unwrap();
+        calls.iter().map(|c| c["text"].to_string()).collect()
+    }
+
+    #[tokio::test]
+    async fn a_post_slack_didnt_answer_is_tried_again() {
+        let chat = FakeChat {
+            unanswered_posts: 2,
+            ..FakeChat::default()
+        };
+        post_started(&chat).await.unwrap();
+        let texts = texts(&chat);
+        assert_eq!(texts.len(), 3, "two unanswered, then posted");
+        assert!(
+            texts.iter().all(|t| *t == texts[0]),
+            "the same post each time"
+        );
+    }
+
+    #[tokio::test]
+    async fn gives_up_after_the_last_retry() {
+        let chat = FakeChat {
+            unanswered_posts: 10,
+            ..FakeChat::default()
+        };
+        let failed = post_started(&chat).await.unwrap_err();
+        assert!(matches!(failed, SlackError::Failed(_)));
+        assert_eq!(texts(&chat).len(), 4, "the post, then 3 retries");
+    }
+
+    #[tokio::test]
+    async fn a_post_slack_refused_isnt_tried_again() {
+        let chat = FakeChat {
+            refuse_posts: true,
+            ..FakeChat::default()
+        };
+        let refused = post_started(&chat).await.unwrap_err();
+        assert_eq!(refused, SlackError::Refused("not_in_channel".into()));
+        assert_eq!(texts(&chat).len(), 1);
+    }
+
+    #[tokio::test]
+    async fn a_retried_completion_keeps_its_snapshot() {
+        // The frame is taken once, and goes with every try.
+        let ip: Ipv4Addr = "192.0.2.12".parse().unwrap();
+        let fleet = FakeFleet {
+            screenshots: [(ip, Ok((b"jpeg".to_vec(), 0.0)))].into(),
+            ..FakeFleet::default()
+        };
+        let chat = FakeChat {
+            fail_uploads: true,
+            unanswered_posts: 1,
+            ..FakeChat::default()
+        };
+        let mut channel = NotifyChannel::new("C0000000009".into());
+        let event = Event {
+            kind: EventKind::Completed,
+            ip,
+            name: "resin-right".into(),
+            info: PrintInfo::default(),
+        };
+        let (about, _) = golden("post_event.json");
+        let retries = [Duration::from_millis(1)];
+        post_event(&fleet, &chat, &mut channel, &event, &now(&about), &retries)
+            .await
+            .unwrap();
+        let calls = chat.calls.lock().unwrap().clone();
+        let kinds: Vec<&str> = calls.iter().map(|c| c["call"].as_str().unwrap()).collect();
+        assert_eq!(
+            kinds,
+            [
+                "files.upload",
+                "chat.postMessage",
+                "files.upload",
+                "chat.postMessage"
+            ]
+        );
+        assert_eq!(calls[2]["file"], "jpeg");
     }
 }
