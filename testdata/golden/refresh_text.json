@@ -1,0 +1,107 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": [
+  {
+   "case": "all_states",
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": null,
+      "connected": true,
+      "status_time": null,
+      "state": "active"
+     },
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": null,
+      "connected": true,
+      "status_time": null,
+      "state": "new"
+     },
+     "192.0.2.13": {
+      "name": null,
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": null,
+      "connected": false,
+      "status_time": null,
+      "state": "reconnected"
+     },
+     "192.0.2.14": {
+      "name": "resin-spare",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": null,
+      "connected": true,
+      "status_time": null,
+      "state": "no_reply"
+     }
+    },
+    "removed": {}
+   },
+   "text": ":resin-printer: Discovery done — tracking 4 printer(s):\n• resin-left (Saturn 4 Ultra @ 192.0.2.11)\n• resin-right (Saturn 4 Ultra @ 192.0.2.12) — _newly found_\n• Saturn 4 Ultra (192.0.2.13) — _reconnecting_\n• resin-spare (Saturn 4 Ultra @ 192.0.2.14) — _didn't answer, but its connection is still up_"
+  },
+  {
+   "case": "with_removed",
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": null,
+      "connected": true,
+      "status_time": null,
+      "state": "active"
+     }
+    },
+    "removed": {
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": null,
+      "connected": false,
+      "status_time": null
+     },
+     "192.0.2.13": {
+      "name": null,
+      "machine_name": null,
+      "mainboard_id": null,
+      "connected": false,
+      "status_time": null
+     }
+    }
+   },
+   "text": ":resin-printer: Discovery done — tracking 1 printer(s):\n• resin-left (Saturn 4 Ultra @ 192.0.2.11)\n_Dropped 2 printer(s) that stopped responding: resin-right (Saturn 4 Ultra @ 192.0.2.12), 192.0.2.13_"
+  },
+  {
+   "case": "nothing_found",
+   "result": {
+    "printers": {},
+    "removed": {}
+   },
+   "text": ":resin-printer: Discovery found no printers."
+  },
+  {
+   "case": "nothing_found_some_removed",
+   "result": {
+    "printers": {},
+    "removed": {
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": null,
+      "mainboard_id": null,
+      "connected": false,
+      "status_time": null
+     }
+    }
+   },
+   "text": ":resin-printer: Discovery found no printers.\n_Dropped 1 printer(s) that stopped responding: resin-right (192.0.2.12)_"
+  }
+ ]
+}

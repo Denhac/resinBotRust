@@ -1,0 +1,12 @@
+{
+  "Id": "00000000000000000000000000000012",
+  "Data": {
+    "Name": "resin-right",
+    "MachineName": "Saturn 4 Ultra",
+    "BrandName": "ELEGOO",
+    "MainboardIP": "192.0.2.12",
+    "MainboardID": "0123456789ab0012",
+    "ProtocolVersion": "V3.0.0",
+    "FirmwareVersion": "V1.5.2"
+  }
+}

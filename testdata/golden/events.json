@@ -1,0 +1,234 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": [
+  {
+   "case": "started",
+   "event": "started",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":resin-printer: *resin-right* started a print\n*File:* example_part.goo\n*Layers:* 722\n*Estimated time:* ~56m (done around <!date^1797190091^{time}|12:28 PM>)"
+  },
+  {
+   "case": "started_no_estimate",
+   "event": "started",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 0,
+    "TotalTicks": 0,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":resin-printer: *resin-right* started a print\n*File:* example_part.goo\n*Layers:* 722"
+  },
+  {
+   "case": "started_tomorrow",
+   "event": "started",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 0,
+    "TotalTicks": 72000000,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":resin-printer: *resin-right* started a print\n*File:* example_part.goo\n*Layers:* 722\n*Estimated time:* ~20h 0m (done around <!date^1797258727^{date_short_pretty} at {time}|Dec 14 at 7:32 AM>)"
+  },
+  {
+   "case": "started_no_layers",
+   "event": "started",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 0,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":resin-printer: *resin-right* started a print\n*File:* example_part.goo\n*Estimated time:* ~56m (done around <!date^1797190091^{time}|12:28 PM>)"
+  },
+  {
+   "case": "paused",
+   "event": "paused",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":double_vertical_bar: *resin-right* paused\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%), ~56m in"
+  },
+  {
+   "case": "resumed",
+   "event": "resumed",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":arrow_forward: *resin-right* resumed\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%), ~56m in"
+  },
+  {
+   "case": "cancelled",
+   "event": "cancelled",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":octagonal_sign: *resin-right* cancelled\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%), ~56m in"
+  },
+  {
+   "case": "cancelled_no_layers",
+   "event": "cancelled",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 0,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":octagonal_sign: *resin-right* cancelled\n*File:* example_part.goo"
+  },
+  {
+   "case": "completed_overran",
+   "event": "completed",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": 6900000,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":white_check_mark: *resin-right* finished a print\n*File:* example_part.goo\n*Layers:* 722/722\n*Print time:* ~1h 55m (estimated ~1h 52m)"
+  },
+  {
+   "case": "completed_as_estimated",
+   "event": "completed",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": 6777607,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":white_check_mark: *resin-right* finished a print\n*File:* example_part.goo\n*Layers:* 722/722\n*Print time:* ~1h 52m"
+  },
+  {
+   "case": "completed_no_ticks",
+   "event": "completed",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": null,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":white_check_mark: *resin-right* finished a print\n*File:* example_part.goo\n*Layers:* 722/722"
+  },
+  {
+   "case": "error_known",
+   "event": "error",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 1,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":warning: *resin-right* error: File MD5 check failed\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%), ~56m in"
+  },
+  {
+   "case": "error_unknown",
+   "event": "error",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 42,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":warning: *resin-right* error: code 42\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%), ~56m in"
+  },
+  {
+   "case": "no_filename",
+   "event": "paused",
+   "name": "resin-right",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 268,
+    "TotalLayer": 722,
+    "CurrentTicks": 3413043,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "text": ":double_vertical_bar: *resin-right* paused\n*Progress:* 268/722 layers (37.1%), ~56m in"
+  }
+ ]
+}

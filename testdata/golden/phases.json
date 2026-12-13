@@ -1,0 +1,413 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": [
+  {
+   "case": "idle",
+   "status": {
+    "CurrentStatus": [
+     0
+    ],
+    "ReleaseFilm": 46671,
+    "TempOfUVLED": 21.886411666870117,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 0,
+     "CurrentLayer": 0,
+     "TotalLayer": 0,
+     "CurrentTicks": 0,
+     "TotalTicks": 0,
+     "ErrorNumber": 0,
+     "Filename": "",
+     "TaskId": ""
+    }
+   },
+   "phase": "idle"
+  },
+  {
+   "case": "printing",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 3,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "printing"
+  },
+  {
+   "case": "paused",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 6,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "paused"
+  },
+  {
+   "case": "pausing",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 5,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "paused"
+  },
+  {
+   "case": "stopped",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 8,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "cancelled"
+  },
+  {
+   "case": "complete",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 9,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "completed"
+  },
+  {
+   "case": "layers_done",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 3,
+     "CurrentLayer": 722,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "completed"
+  },
+  {
+   "case": "stopping_at_end",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 7,
+     "CurrentLayer": 722,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "completed"
+  },
+  {
+   "case": "stopping_mid",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 7,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "printing"
+  },
+  {
+   "case": "file_checking",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 10,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "busy"
+  },
+  {
+   "case": "code_13",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 13,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "printing"
+  },
+  {
+   "case": "code_16",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 16,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "printing"
+  },
+  {
+   "case": "transferring",
+   "status": {
+    "CurrentStatus": [
+     2
+    ],
+    "ReleaseFilm": 46671,
+    "TempOfUVLED": 21.886411666870117,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 0,
+     "CurrentLayer": 0,
+     "TotalLayer": 0,
+     "CurrentTicks": 0,
+     "TotalTicks": 0,
+     "ErrorNumber": 0,
+     "Filename": "",
+     "TaskId": ""
+    }
+   },
+   "phase": "busy"
+  },
+  {
+   "case": "idle_and_zero",
+   "status": {
+    "CurrentStatus": [
+     0,
+     0
+    ],
+    "ReleaseFilm": 46671,
+    "TempOfUVLED": 21.886411666870117,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 0,
+     "CurrentLayer": 0,
+     "TotalLayer": 0,
+     "CurrentTicks": 0,
+     "TotalTicks": 0,
+     "ErrorNumber": 0,
+     "Filename": "",
+     "TaskId": ""
+    }
+   },
+   "phase": "idle"
+  },
+  {
+   "case": "upload_mid_print",
+   "status": {
+    "CurrentStatus": [
+     1,
+     2
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 3,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "printing"
+  },
+  {
+   "case": "status_as_int",
+   "status": {
+    "CurrentStatus": 1,
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 3,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "printing"
+  },
+  {
+   "case": "no_current_status",
+   "status": {
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 3,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": null
+  },
+  {
+   "case": "empty_list",
+   "status": {
+    "CurrentStatus": [],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1,
+    "PrintInfo": {
+     "Status": 3,
+     "CurrentLayer": 268,
+     "TotalLayer": 722,
+     "CurrentTicks": 3413043,
+     "TotalTicks": 6777607,
+     "ErrorNumber": 0,
+     "Filename": "example_part.goo",
+     "TaskId": "00000000-0000-4000-8000-000000000012"
+    }
+   },
+   "phase": "idle"
+  },
+  {
+   "case": "no_print_info",
+   "status": {
+    "CurrentStatus": [
+     1
+    ],
+    "ReleaseFilm": 21489,
+    "TempOfUVLED": 37.678104400634766,
+    "TimeLapseStatus": 1
+   },
+   "phase": "printing"
+  }
+ ]
+}

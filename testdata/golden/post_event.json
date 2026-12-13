@@ -1,0 +1,169 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": [
+  {
+   "case": "started_plain_post",
+   "event": "started",
+   "channel_id": null,
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": 6900000,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "screenshot": {
+    "jpeg": null,
+    "damage": 0.0,
+    "error": null
+   },
+   "notify_channel": "#bots",
+   "calls": [
+    {
+     "channel": "#bots",
+     "text": ":resin-printer: *resin-right* started a print\n*File:* example_part.goo\n*Layers:* 722",
+     "call": "chat.postMessage"
+    }
+   ],
+   "returned": "C0000000001"
+  },
+  {
+   "case": "completed_channel_unknown",
+   "event": "completed",
+   "channel_id": null,
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": 6900000,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "screenshot": {
+    "jpeg": "jpeg-right",
+    "damage": 0.0,
+    "error": null
+   },
+   "notify_channel": "#bots",
+   "calls": [
+    {
+     "channel": "#bots",
+     "text": ":white_check_mark: *resin-right* finished a print\n*File:* example_part.goo\n*Layers:* 722/722\n*Print time:* ~1h 55m (estimated ~1h 52m)",
+     "call": "chat.postMessage"
+    },
+    {
+     "channel": "C0000000001",
+     "file": "jpeg-right",
+     "filename": "192_0_2_12.jpg",
+     "title": "resin-right",
+     "initial_comment": null,
+     "call": "files.upload"
+    }
+   ],
+   "returned": "C0000000001"
+  },
+  {
+   "case": "completed_channel_known",
+   "event": "completed",
+   "channel_id": "C0000000009",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": 6900000,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "screenshot": {
+    "jpeg": "jpeg-right",
+    "damage": 0.0,
+    "error": null
+   },
+   "notify_channel": "#bots",
+   "calls": [
+    {
+     "channel": "C0000000009",
+     "file": "jpeg-right",
+     "filename": "192_0_2_12.jpg",
+     "title": "resin-right",
+     "initial_comment": ":white_check_mark: *resin-right* finished a print\n*File:* example_part.goo\n*Layers:* 722/722\n*Print time:* ~1h 55m (estimated ~1h 52m)",
+     "call": "files.upload"
+    }
+   ],
+   "returned": "C0000000009"
+  },
+  {
+   "case": "completed_smeared",
+   "event": "completed",
+   "channel_id": "C0000000009",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": 6900000,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "screenshot": {
+    "jpeg": "jpeg-right",
+    "damage": 0.25,
+    "error": null
+   },
+   "notify_channel": "#bots",
+   "calls": [
+    {
+     "channel": "C0000000009",
+     "file": "jpeg-right",
+     "filename": "192_0_2_12.jpg",
+     "title": "resin-right",
+     "initial_comment": ":white_check_mark: *resin-right* finished a print\n*File:* example_part.goo\n*Layers:* 722/722\n*Print time:* ~1h 55m (estimated ~1h 52m)\n_:warning: The camera's WiFi kept dropping packets, so no clean frame came through; about 25% of this one is smeared._",
+     "call": "files.upload"
+    }
+   ],
+   "returned": "C0000000009"
+  },
+  {
+   "case": "completed_no_screenshot",
+   "event": "completed",
+   "channel_id": "C0000000009",
+   "info": {
+    "Status": 3,
+    "CurrentLayer": 722,
+    "TotalLayer": 722,
+    "CurrentTicks": 6900000,
+    "TotalTicks": 6777607,
+    "ErrorNumber": 0,
+    "Filename": "example_part.goo",
+    "TaskId": "00000000-0000-4000-8000-000000000012"
+   },
+   "screenshot": {
+    "jpeg": null,
+    "damage": 0.0,
+    "error": "Printer refused video: camera not present"
+   },
+   "notify_channel": "#bots",
+   "calls": [
+    {
+     "channel": "#bots",
+     "text": ":white_check_mark: *resin-right* finished a print\n*File:* example_part.goo\n*Layers:* 722/722\n*Print time:* ~1h 55m (estimated ~1h 52m)\n_:camera_with_flash: Screenshot unavailable: Printer refused video: camera not present_",
+     "call": "chat.postMessage"
+    }
+   ],
+   "returned": "C0000000001"
+  }
+ ]
+}

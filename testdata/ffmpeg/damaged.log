@@ -1,0 +1,39 @@
+Input #0, h264, from 'raw-damaged.h264':
+  Duration: N/A, bitrate: N/A
+  Stream #0:0: Video: h264 (High), yuv420p(progressive), 1280x720, 25 fps, 60 tbr, 1200k tbn
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> mjpeg (native))
+[Parsed_showinfo_0 @ 0x7f88001f80] config in time_base: 1/1200000, frame_rate: 30/1
+[Parsed_showinfo_0 @ 0x7f88001f80] config out time_base: 0/0, frame_rate: 0/0
+[Parsed_showinfo_0 @ 0x7f88001f80] n:   0 pts:      0 pts_time:0       duration:  40000 duration_time:0.0333333 fmt:yuv420p cl:left sar:0/1 s:1280x720 i:P iskey:1 type:I checksum:BC4C316C plane_checksum:[364D12BA 92B41DDF 482900D3] mean:[113 127 128] stdev:[65.3 7.6 3.6]
+[Parsed_showinfo_0 @ 0x7f88001f80] color_range:unknown color_space:unknown color_primaries:unknown color_trc:unknown
+[h264 @ 0x557d4d6a90] error while decoding MB 17 9, bytestream -6
+[h264 @ 0x557d4d6a90] concealing 2912 DC, 2912 AC, 2912 MV errors in I frame
+Output #0, mpjpeg, to 'pipe:1':
+  Metadata:
+    encoder         : Lavf61.7.103
+  Stream #0:0: Video: mjpeg, yuv420p(pc, progressive), 1280x720, q=2-31, 200 kb/s, 30 fps, 30 tbn
+      Metadata:
+        encoder         : Lavc61.19.101 mjpeg
+      Side data:
+        cpb: bitrate max/min/avg: 0/0/200000 buffer size: 0 vbv_delay: N/A
+[vist#0:0/h264 @ 0x557d4c1ab0] [dec:h264 @ 0x557d510080] corrupt decoded frame
+[Parsed_showinfo_0 @ 0x7f88001f80] n:   1 pts:  40000 pts_time:0.0333333 duration:  40000 duration_time:0.0333333 fmt:yuv420p cl:left sar:0/1 s:1280x720 i:P iskey:1 type:I checksum:FE4533B1 plane_checksum:[2FB90D4A 15F426EE 3152FF6A] mean:[113 127 128] stdev:[65.3 7.6 3.7]
+[Parsed_showinfo_0 @ 0x7f88001f80] color_range:unknown color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_0 @ 0x7f88001f80] n:   2 pts:  80000 pts_time:0.0666667 duration:  40000 duration_time:0.0333333 fmt:yuv420p cl:left sar:0/1 s:1280x720 i:P iskey:1 type:I checksum:671C7B6E plane_checksum:[0F08FCA6 83065029 E0372E90] mean:[113 127 128] stdev:[65.3 7.6 3.6]
+[Parsed_showinfo_0 @ 0x7f88001f80] color_range:unknown color_space:unknown color_primaries:unknown color_trc:unknown
+[h264 @ 0x557d4d6a90] error while decoding MB 54 19, bytestream -7
+[h264 @ 0x557d4d6a90] concealing 2075 DC, 2075 AC, 2075 MV errors in I frame
+[vist#0:0/h264 @ 0x557d4c1ab0] [dec:h264 @ 0x557d510080] corrupt decoded frame
+[Parsed_showinfo_0 @ 0x7f88001f80] n:   3 pts: 120000 pts_time:0.1     duration:  40000 duration_time:0.0333333 fmt:yuv420p cl:left sar:0/1 s:1280x720 i:P iskey:1 type:I checksum:EB39DC56 plane_checksum:[54F167BD 2EBC4413 ED313086] mean:[113 127 128] stdev:[65.4 7.6 3.6]
+[Parsed_showinfo_0 @ 0x7f88001f80] color_range:unknown color_space:unknown color_primaries:unknown color_trc:unknown
+[Parsed_showinfo_0 @ 0x7f88001f80] n:   4 pts: 160000 pts_time:0.133333 duration:  40000 duration_time:0.0333333 fmt:yuv420p cl:left sar:0/1 s:1280x720 i:P iskey:1 type:I checksum:47A8DFC6 plane_checksum:[38B97770 DE0A4C3C D3E61C1A] mean:[113 127 128] stdev:[65.4 7.6 3.6]
+[Parsed_showinfo_0 @ 0x7f88001f80] color_range:unknown color_space:unknown color_primaries:unknown color_trc:unknown
+[h264 @ 0x557d4d6a90] cabac decode of qscale diff failed at 33 31
+[h264 @ 0x557d4d6a90] error while decoding MB 33 31, bytestream -3
+[h264 @ 0x557d4d6a90] concealing 1136 DC, 1136 AC, 1136 MV errors in I frame
+[vist#0:0/h264 @ 0x557d4c1ab0] [dec:h264 @ 0x557d510080] corrupt decoded frame
+[Parsed_showinfo_0 @ 0x7f88001f80] n:   5 pts: 200000 pts_time:0.166667 duration:  40000 duration_time:0.0333333 fmt:yuv420p cl:left sar:0/1 s:1280x720 i:P iskey:1 type:I checksum:2FDAAB4C plane_checksum:[704D923E EA6A1982 5817FF7D] mean:[113 127 128] stdev:[65.4 7.6 3.7]
+[Parsed_showinfo_0 @ 0x7f88001f80] color_range:unknown color_space:unknown color_primaries:unknown color_trc:unknown
+[out#0/mpjpeg @ 0x557d50f1e0] video:485KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 0.078116%
+frame=    6 fps=0.0 q=3.0 Lsize=     485KiB time=00:00:00.20 bitrate=19883.4kbits/s speed=1.07x    

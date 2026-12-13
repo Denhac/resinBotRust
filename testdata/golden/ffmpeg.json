@@ -1,0 +1,36 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": {
+  "live-intact.log": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "damaged.log": [
+   0.0,
+   0.8088888888888889,
+   0.0,
+   0.5763888888888888,
+   0.0,
+   0.31555555555555553
+  ],
+  "two-frames.mpjpeg": [
+   "ÿØÿàfake-jpeg-oneÿÙ",
+   "ÿØÿàfake-jpeg-number-twoÿÙ"
+  ]
+ }
+}

@@ -1,0 +1,20 @@
+# Build output
+/target
+
+# Secrets: the real resinbot.env holds the Slack tokens. Only the example is tracked.
+*.env
+!packaging/resinbot.env.example
+.envrc
+
+# Site details: real host names, addresses, printer and channel IDs (see local/site.md). Never commit them.
+/local/
+
+# Claude Code's local settings
+.claude/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store

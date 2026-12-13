@@ -1,0 +1,1244 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": [
+  {
+   "case": "everything",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT>"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: Fetching status for 2 printer(s)…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "text": "*resin-left (Saturn 4 Ultra @ 192.0.2.11)*\n*Status:* Idle\n*Stage:* Idle\n*UV LED temp:* 21.9°C",
+     "call": "chat.postMessage"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "text": "*resin-right (Saturn 4 Ultra @ 192.0.2.12)*\n*Status:* Printing\n*Stage:* Exposing\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%)\n*Time remaining:* ~56m\n*UV LED temp:* 37.7°C",
+     "call": "chat.postMessage"
+    }
+   ]
+  },
+  {
+   "case": "in_a_thread",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> status",
+    "thread_ts": "1797186000.000050"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: Fetching status for 2 printer(s)…",
+     "thread_ts": "1797186000.000050"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186000.000050",
+     "text": "*resin-left (Saturn 4 Ultra @ 192.0.2.11)*\n*Status:* Idle\n*Stage:* Idle\n*UV LED temp:* 21.9°C",
+     "call": "chat.postMessage"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186000.000050",
+     "text": "*resin-right (Saturn 4 Ultra @ 192.0.2.12)*\n*Status:* Printing\n*Stage:* Exposing\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%)\n*Time remaining:* ~56m\n*UV LED temp:* 37.7°C",
+     "call": "chat.postMessage"
+    }
+   ]
+  },
+  {
+   "case": "filter_one",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> left"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: Fetching status for 1 printer(s) matching left…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "text": "*resin-left (Saturn 4 Ultra @ 192.0.2.11)*\n*Status:* Idle\n*Stage:* Idle\n*UV LED temp:* 21.9°C",
+     "call": "chat.postMessage"
+    }
+   ]
+  },
+  {
+   "case": "filter_many_terms",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> left right"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: Fetching status for 2 printer(s) matching left, right…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "text": "*resin-left (Saturn 4 Ultra @ 192.0.2.11)*\n*Status:* Idle\n*Stage:* Idle\n*UV LED temp:* 21.9°C",
+     "call": "chat.postMessage"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "text": "*resin-right (Saturn 4 Ultra @ 192.0.2.12)*\n*Status:* Printing\n*Stage:* Exposing\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%)\n*Time remaining:* ~56m\n*UV LED temp:* 37.7°C",
+     "call": "chat.postMessage"
+    }
+   ]
+  },
+  {
+   "case": "filter_none_match",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> green"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":mag: No printers matched green.\n_Known printers: resin-left (Saturn 4 Ultra @ 192.0.2.11), resin-right (Saturn 4 Ultra @ 192.0.2.12)_\n_Say `refresh` to scan for missing printers, or `help` for usage._",
+     "thread_ts": "1797186100.000100"
+    }
+   ]
+  },
+  {
+   "case": "no_printers",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT>"
+   },
+   "printers": {},
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: No printers have been discovered yet. Say `refresh` to scan again.",
+     "thread_ts": "1797186100.000100"
+    }
+   ]
+  },
+  {
+   "case": "stale_printer",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> left"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": false,
+     "status_time": 1797100327,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: Fetching status for 1 printer(s) matching left…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "text": "*resin-left (Saturn 4 Ultra @ 192.0.2.11)*\n*Status:* Idle\n*Stage:* Idle\n*UV LED temp:* 21.9°C\n_:warning: No live connection to this printer; this is its last status, from <!date^1797100327^{date_short_pretty} at {time}|2026-12-12 11:32>._",
+     "call": "chat.postMessage"
+    }
+   ]
+  },
+  {
+   "case": "help",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> help"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: *resinBot* — mention me with optional keywords.\n\n*Status* — just mention me (or say `all`, `status`) for every printer's status.\n*Snapshot* — add `cam`, `picture`, `screenshot`, `snapshot`, `webcam` to include a camera frame.\n*Pick printers* — any other word filters by printer name, model, or IP. Matching is case-insensitive and partial, and multiple terms are combined (any match wins).\n*Refresh* — `rediscover`, `refresh`, `rescan` re-scans the network for printers: finds ones turned on since startup, reconnects dropped ones, and forgets ones that are gone.\n*Help* — `commands`, `help`, `usage`.\n\n_Examples:_\n• `@resinBot` — status for all printers\n• `@resinBot left` — status for printers whose name contains \"left\"\n• `@resinBot cam left right` — snapshots from both printers\n• `@resinBot refresh` — look for new or missing printers",
+     "thread_ts": "1797186100.000100"
+    }
+   ]
+  },
+  {
+   "case": "help_wins_over_refresh",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> help refresh"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: *resinBot* — mention me with optional keywords.\n\n*Status* — just mention me (or say `all`, `status`) for every printer's status.\n*Snapshot* — add `cam`, `picture`, `screenshot`, `snapshot`, `webcam` to include a camera frame.\n*Pick printers* — any other word filters by printer name, model, or IP. Matching is case-insensitive and partial, and multiple terms are combined (any match wins).\n*Refresh* — `rediscover`, `refresh`, `rescan` re-scans the network for printers: finds ones turned on since startup, reconnects dropped ones, and forgets ones that are gone.\n*Help* — `commands`, `help`, `usage`.\n\n_Examples:_\n• `@resinBot` — status for all printers\n• `@resinBot left` — status for printers whose name contains \"left\"\n• `@resinBot cam left right` — snapshots from both printers\n• `@resinBot refresh` — look for new or missing printers",
+     "thread_ts": "1797186100.000100"
+    }
+   ]
+  },
+  {
+   "case": "refresh",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> refresh"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": true,
+      "status_time": 1797186715,
+      "state": "active"
+     },
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": 1797186715,
+      "state": "reconnected"
+     }
+    },
+    "removed": {}
+   },
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":mag: Scanning the network for printers…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "call": "say",
+     "text": ":resin-printer: Discovery done — tracking 2 printer(s):\n• resin-left (Saturn 4 Ultra @ 192.0.2.11)\n• resin-right (Saturn 4 Ultra @ 192.0.2.12) — _reconnecting_",
+     "thread_ts": "1797186100.000100"
+    }
+   ]
+  },
+  {
+   "case": "refresh_timed_out",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> refresh"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": "Printer discovery timed out.",
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":mag: Scanning the network for printers…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "call": "say",
+     "text": ":warning: Printer discovery timed out.",
+     "thread_ts": "1797186100.000100"
+    }
+   ]
+  },
+  {
+   "case": "snapshots",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> cam"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": "jpeg-right",
+     "damage": 0.312,
+     "error": null
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: Fetching status and snapshots for 2 printer(s)…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "file": "jpeg-left",
+     "filename": "192_0_2_11.jpg",
+     "title": "resin-left (Saturn 4 Ultra @ 192.0.2.11)",
+     "initial_comment": "*resin-left (Saturn 4 Ultra @ 192.0.2.11)*\n*Status:* Idle\n*Stage:* Idle\n*UV LED temp:* 21.9°C",
+     "call": "files.upload"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "file": "jpeg-right",
+     "filename": "192_0_2_12.jpg",
+     "title": "resin-right (Saturn 4 Ultra @ 192.0.2.12)",
+     "initial_comment": "*resin-right (Saturn 4 Ultra @ 192.0.2.12)*\n*Status:* Printing\n*Stage:* Exposing\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%)\n*Time remaining:* ~56m\n*UV LED temp:* 37.7°C\n_:warning: The camera's WiFi kept dropping packets, so no clean frame came through; about 31% of this one is smeared._",
+     "call": "files.upload"
+    }
+   ]
+  },
+  {
+   "case": "snapshot_refused",
+   "event": {
+    "channel": "C0000000002",
+    "ts": "1797186100.000100",
+    "text": "<@U0000BOT> picture"
+   },
+   "printers": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        0
+       ],
+       "ReleaseFilm": 46671,
+       "TempOfUVLED": 21.886411666870117,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 0,
+        "CurrentLayer": 0,
+        "TotalLayer": 0,
+        "CurrentTicks": 0,
+        "TotalTicks": 0,
+        "ErrorNumber": 0,
+        "Filename": "",
+        "TaskId": ""
+       }
+      },
+      "MainboardID": "0123456789ab0011",
+      "TimeStamp": 1797186653,
+      "Topic": "sdcp/status/0123456789ab0011"
+     }
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true,
+     "status_time": 1797186715,
+     "status": {
+      "Status": {
+       "CurrentStatus": [
+        1
+       ],
+       "ReleaseFilm": 21489,
+       "TempOfUVLED": 37.678104400634766,
+       "TimeLapseStatus": 1,
+       "PrintInfo": {
+        "Status": 3,
+        "CurrentLayer": 268,
+        "TotalLayer": 722,
+        "CurrentTicks": 3413043,
+        "TotalTicks": 6777607,
+        "ErrorNumber": 0,
+        "Filename": "example_part.goo",
+        "TaskId": "00000000-0000-4000-8000-000000000012"
+       }
+      },
+      "MainboardID": "0123456789ab0012",
+      "TimeStamp": 1797186727,
+      "Topic": "sdcp/status/0123456789ab0012"
+     }
+    }
+   },
+   "refresh": null,
+   "refresh_error": null,
+   "screenshots": {
+    "192.0.2.11": {
+     "jpeg": "jpeg-left",
+     "damage": 0.0,
+     "error": null
+    },
+    "192.0.2.12": {
+     "jpeg": null,
+     "damage": 0.0,
+     "error": "Printer refused video: stream limit exceeded"
+    }
+   },
+   "calls": [
+    {
+     "call": "say",
+     "text": ":resin-printer: Fetching status and snapshots for 2 printer(s)…",
+     "thread_ts": "1797186100.000100"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "file": "jpeg-left",
+     "filename": "192_0_2_11.jpg",
+     "title": "resin-left (Saturn 4 Ultra @ 192.0.2.11)",
+     "initial_comment": "*resin-left (Saturn 4 Ultra @ 192.0.2.11)*\n*Status:* Idle\n*Stage:* Idle\n*UV LED temp:* 21.9°C",
+     "call": "files.upload"
+    },
+    {
+     "channel": "C0000000002",
+     "thread_ts": "1797186100.000100",
+     "text": "*resin-right (Saturn 4 Ultra @ 192.0.2.12)*\n*Status:* Printing\n*Stage:* Exposing\n*File:* example_part.goo\n*Progress:* 268/722 layers (37.1%)\n*Time remaining:* ~56m\n*UV LED temp:* 37.7°C\n_:camera_with_flash: Screenshot unavailable: Printer refused video: stream limit exceeded_",
+     "call": "chat.postMessage"
+    }
+   ]
+  }
+ ]
+}

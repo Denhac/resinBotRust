@@ -1,0 +1,189 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": [
+  {
+   "text": "<@U0000BOT>",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": []
+  },
+  {
+   "text": "<@U0000BOT> status",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": []
+  },
+  {
+   "text": "<@U0000BOT> all",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": []
+  },
+  {
+   "text": "<@U0000BOT> help",
+   "help": true,
+   "refresh": false,
+   "screenshot": false,
+   "filters": []
+  },
+  {
+   "text": "<@U0000BOT> HELP me please",
+   "help": true,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "me",
+    "please"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> refresh",
+   "help": false,
+   "refresh": true,
+   "screenshot": false,
+   "filters": []
+  },
+  {
+   "text": "<@U0000BOT> rescan left",
+   "help": false,
+   "refresh": true,
+   "screenshot": false,
+   "filters": [
+    "left"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> cam",
+   "help": false,
+   "refresh": false,
+   "screenshot": true,
+   "filters": []
+  },
+  {
+   "text": "<@U0000BOT> Webcam LEFT right",
+   "help": false,
+   "refresh": false,
+   "screenshot": true,
+   "filters": [
+    "left",
+    "right"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> snapshot left left",
+   "help": false,
+   "refresh": false,
+   "screenshot": true,
+   "filters": [
+    "left"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> left.",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "left"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> resin-left",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "resin-left"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> 192.0.2.11",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "192.0.2.11"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> -left- _right_",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "left",
+    "right"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> <#C0000000001|bots> right",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "right"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> <https://example.org|a link> picture",
+   "help": false,
+   "refresh": false,
+   "screenshot": true,
+   "filters": []
+  },
+  {
+   "text": "<@U0000BOT> what's up?",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "what",
+    "s",
+    "up"
+   ]
+  },
+  {
+   "text": "<@U0000BOT> café ünïcode right",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": [
+    "caf",
+    "n",
+    "code",
+    "right"
+   ]
+  },
+  {
+   "text": "",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": []
+  },
+  {
+   "text": "   ",
+   "help": false,
+   "refresh": false,
+   "screenshot": false,
+   "filters": []
+  },
+  {
+   "text": "status, cam; left!",
+   "help": false,
+   "refresh": false,
+   "screenshot": true,
+   "filters": [
+    "left"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": {
+  "help": ":resin-printer: *resinBot* — mention me with optional keywords.\n\n*Status* — just mention me (or say `all`, `status`) for every printer's status.\n*Snapshot* — add `cam`, `picture`, `screenshot`, `snapshot`, `webcam` to include a camera frame.\n*Pick printers* — any other word filters by printer name, model, or IP. Matching is case-insensitive and partial, and multiple terms are combined (any match wins).\n*Refresh* — `rediscover`, `refresh`, `rescan` re-scans the network for printers: finds ones turned on since startup, reconnects dropped ones, and forgets ones that are gone.\n*Help* — `commands`, `help`, `usage`.\n\n_Examples:_\n• `@resinBot` — status for all printers\n• `@resinBot left` — status for printers whose name contains \"left\"\n• `@resinBot cam left right` — snapshots from both printers\n• `@resinBot refresh` — look for new or missing printers",
+  "format_duration": [
+   {
+    "ms": 0,
+    "text": "0m"
+   },
+   {
+    "ms": 59999,
+    "text": "0m"
+   },
+   {
+    "ms": 60000,
+    "text": "1m"
+   },
+   {
+    "ms": 3599999,
+    "text": "59m"
+   },
+   {
+    "ms": 3600000,
+    "text": "1h 0m"
+   },
+   {
+    "ms": 7530000,
+    "text": "2h 5m"
+   },
+   {
+    "ms": -5,
+    "text": "0m"
+   },
+   {
+    "ms": "120000",
+    "text": "2m"
+   },
+   {
+    "ms": "x",
+    "text": null
+   },
+   {
+    "ms": null,
+    "text": null
+   }
+  ],
+  "format_progress": [
+   {
+    "info": {
+     "CurrentLayer": 268,
+     "TotalLayer": 722
+    },
+    "text": "268/722 layers (37.1%)"
+   },
+   {
+    "info": {
+     "CurrentLayer": 0,
+     "TotalLayer": 722
+    },
+    "text": "0/722 layers (0.0%)"
+   },
+   {
+    "info": {
+     "CurrentLayer": 722,
+     "TotalLayer": 722
+    },
+    "text": "722/722 layers (100.0%)"
+   },
+   {
+    "info": {
+     "CurrentLayer": 1,
+     "TotalLayer": 3
+    },
+    "text": "1/3 layers (33.3%)"
+   },
+   {
+    "info": {
+     "CurrentLayer": 2,
+     "TotalLayer": 3
+    },
+    "text": "2/3 layers (66.7%)"
+   },
+   {
+    "info": {
+     "CurrentLayer": 5,
+     "TotalLayer": 0
+    },
+    "text": null
+   },
+   {
+    "info": {
+     "CurrentLayer": null,
+     "TotalLayer": 10
+    },
+    "text": null
+   },
+   {
+    "info": {
+     "TotalLayer": 10
+    },
+    "text": null
+   },
+   {
+    "info": {},
+    "text": null
+   }
+  ],
+  "format_eta": [
+   {
+    "ms": 60000,
+    "text": "<!date^1797186787^{time}|11:33 AM>"
+   },
+   {
+    "ms": 3600000,
+    "text": "<!date^1797190327^{time}|12:32 PM>"
+   },
+   {
+    "ms": 43200000,
+    "text": "<!date^1797229927^{time}|11:32 PM>"
+   },
+   {
+    "ms": 108000000,
+    "text": "<!date^1797294727^{date_short_pretty} at {time}|Dec 14 at 5:32 PM>"
+   }
+  ],
+  "format_slack_time": [
+   {
+    "ts": 1797186727,
+    "text": "<!date^1797186727^{date_short_pretty} at {time}|2026-12-13 11:32>"
+   },
+   {
+    "ts": 1796927527,
+    "text": "<!date^1796927527^{date_short_pretty} at {time}|2026-12-10 11:32>"
+   },
+   {
+    "ts": 1797186726.5,
+    "text": "<!date^1797186726^{date_short_pretty} at {time}|2026-12-13 11:32>"
+   },
+   {
+    "ts": null,
+    "text": "an unknown time"
+   },
+   {
+    "ts": 0,
+    "text": "an unknown time"
+   }
+  ],
+  "is_channel_id": [
+   {
+    "channel": "#bots",
+    "id": false
+   },
+   {
+    "channel": "bots",
+    "id": false
+   },
+   {
+    "channel": "C0000000001",
+    "id": true
+   },
+   {
+    "channel": "G0123ABC",
+    "id": true
+   },
+   {
+    "channel": "D01234",
+    "id": false
+   },
+   {
+    "channel": "c0000000001",
+    "id": false
+   },
+   {
+    "channel": "",
+    "id": false
+   }
+  ]
+ }
+}

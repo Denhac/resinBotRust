@@ -1,0 +1,440 @@
+{
+ "about": {
+  "made_by": "testdata/python/make_goldens.py",
+  "python_source": "resinBot ded6401",
+  "now": 1797186727,
+  "tz": "America/Denver"
+ },
+ "cases": [
+  {
+   "case": "all_new",
+   "known": {},
+   "replies": {
+    "192.0.2.11": {
+     "mainboard_id": "0123456789ab0011",
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra"
+    },
+    "192.0.2.12": {
+     "mainboard_id": "0123456789ab0012",
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": false,
+      "status_time": null,
+      "state": "new"
+     },
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null,
+      "state": "new"
+     }
+    },
+    "removed": {}
+   },
+   "after": [
+    "192.0.2.11",
+    "192.0.2.12"
+   ]
+  },
+  {
+   "case": "active_and_reconnected",
+   "known": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": false
+    }
+   },
+   "replies": {
+    "192.0.2.11": {
+     "mainboard_id": "0123456789ab0011",
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra"
+    },
+    "192.0.2.12": {
+     "mainboard_id": "0123456789ab0012",
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": true,
+      "status_time": null,
+      "state": "active"
+     },
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null,
+      "state": "reconnected"
+     }
+    },
+    "removed": {}
+   },
+   "after": [
+    "192.0.2.11",
+    "192.0.2.12"
+   ]
+  },
+  {
+   "case": "missing_dropped",
+   "known": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": false
+    }
+   },
+   "replies": {
+    "192.0.2.11": {
+     "mainboard_id": "0123456789ab0011",
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": true,
+      "status_time": null,
+      "state": "active"
+     }
+    },
+    "removed": {
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null
+     }
+    }
+   },
+   "after": [
+    "192.0.2.11"
+   ]
+  },
+  {
+   "case": "missing_kept_in_background",
+   "known": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true
+    },
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": false
+    }
+   },
+   "replies": {
+    "192.0.2.11": {
+     "mainboard_id": "0123456789ab0011",
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": false,
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": true,
+      "status_time": null,
+      "state": "active"
+     },
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null,
+      "state": "no_reply"
+     }
+    },
+    "removed": {}
+   },
+   "after": [
+    "192.0.2.11",
+    "192.0.2.12"
+   ]
+  },
+  {
+   "case": "connected_but_silent_kept",
+   "known": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true
+    }
+   },
+   "replies": {},
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": true,
+      "status_time": null,
+      "state": "no_reply"
+     }
+    },
+    "removed": {}
+   },
+   "after": [
+    "192.0.2.11"
+   ]
+  },
+  {
+   "case": "moved_ip",
+   "known": {
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": false
+    }
+   },
+   "replies": {
+    "192.0.2.21": {
+     "mainboard_id": "0123456789ab0012",
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.21": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null,
+      "state": "new"
+     }
+    },
+    "removed": {
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null
+     }
+    }
+   },
+   "after": [
+    "192.0.2.21"
+   ]
+  },
+  {
+   "case": "moved_ip_while_connected",
+   "known": {
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": true
+    }
+   },
+   "replies": {
+    "192.0.2.21": {
+     "mainboard_id": "0123456789ab0012",
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.21": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null,
+      "state": "new"
+     }
+    },
+    "removed": {
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": true,
+      "status_time": null
+     }
+    }
+   },
+   "after": [
+    "192.0.2.21"
+   ]
+  },
+  {
+   "case": "both_ips_answer",
+   "known": {
+    "192.0.2.12": {
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0012",
+     "connected": false
+    }
+   },
+   "replies": {
+    "192.0.2.12": {
+     "mainboard_id": "0123456789ab0012",
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra"
+    },
+    "192.0.2.21": {
+     "mainboard_id": "0123456789ab0012",
+     "name": "resin-right",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.12": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null,
+      "state": "reconnected"
+     },
+     "192.0.2.21": {
+      "name": "resin-right",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0012",
+      "connected": false,
+      "status_time": null,
+      "state": "new"
+     }
+    },
+    "removed": {}
+   },
+   "after": [
+    "192.0.2.12",
+    "192.0.2.21"
+   ]
+  },
+  {
+   "case": "reply_without_names",
+   "known": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": true
+    }
+   },
+   "replies": {
+    "192.0.2.11": {
+     "mainboard_id": null,
+     "name": null,
+     "machine_name": null
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": true,
+      "status_time": null,
+      "state": "active"
+     }
+    },
+    "removed": {}
+   },
+   "after": [
+    "192.0.2.11"
+   ]
+  },
+  {
+   "case": "dead_thread_restarted",
+   "known": {
+    "192.0.2.11": {
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra",
+     "mainboard_id": "0123456789ab0011",
+     "connected": false
+    }
+   },
+   "replies": {
+    "192.0.2.11": {
+     "mainboard_id": "0123456789ab0011",
+     "name": "resin-left",
+     "machine_name": "Saturn 4 Ultra"
+    }
+   },
+   "drop_missing": true,
+   "result": {
+    "printers": {
+     "192.0.2.11": {
+      "name": "resin-left",
+      "machine_name": "Saturn 4 Ultra",
+      "mainboard_id": "0123456789ab0011",
+      "connected": false,
+      "status_time": null,
+      "state": "reconnected"
+     }
+    },
+    "removed": {}
+   },
+   "after": [
+    "192.0.2.11"
+   ]
+  }
+ ]
+}
